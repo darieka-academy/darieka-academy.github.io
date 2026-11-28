@@ -984,6 +984,16 @@ function lsSet(key, value) {
   }
 }
 
+function lsRemove(key) {
+  delete memoryStore[key];
+  try {
+    localStorage.removeItem(key);
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
 function parseObject(raw) {
   if (!raw) return null;
   try {
@@ -2590,6 +2600,12 @@ function performReset() {
   fresh.ui.mapSwiped = state.ui.mapSwiped;
 
   state = fresh;
+
+  // Полный сброс опыта: очищаем и старый отдельный ключ,
+  // который мог восстановить прежнее значение при следующем запуске.
+  state.exp = 0;
+  lsSet('darieka_exp', '0');
+  lsRemove(STORE_V1);
 
   currentChapter = 0;
   currentSection = 0;
