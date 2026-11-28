@@ -1728,6 +1728,11 @@ function nextLessonStep() {
     persist();
   }
 
+  if (currentLessonKey === 's0_1') {
+    startPlantGame();
+    return;
+  }
+
   if (currentLesson.noQuiz) {
     completeLessonQuietly();
   } else {
@@ -1802,6 +1807,133 @@ function savePracticeNote() {
 
   toast('Заметка сохранена');
 }
+
+
+/* =========================================================
+   ИГРОВОЕ ИСПЫТАНИЕ: СОБЕРИ РАСТЕНИЕ
+   Работает выбором карточки и места — удобно на сенсорном экране.
+   Прогресс урока записывается существующей системой completeLesson().
+   ========================================================= */
+const PLANT_GAME_PARTS = [
+  { id: 'root', name: 'Корень', symbol: '🌱', place: 'В нижней части растения', hint: 'Корень обычно находится в почве. Он закрепляет растение и поглощает воду с растворёнными веществами.' },
+  { id: 'stem', name: 'Стебель', symbol: '🌿', place: 'Между корнем и листьями', hint: 'Стебель поддерживает надземные части растения и участвует в переносе воды.' },
+  { id: 'leaf', name: 'Лист', symbol: '🍃', place: 'На стебле', hint: 'Листья у многих растений улавливают свет и участвуют в образовании питательных веществ.' },
+  { id: 'flower', name: 'Цветок', symbol: '🌼', place: 'На верхней части растения', hint: 'Цветок связан с размножением растения.' },
+  { id: 'fruit', name: 'Плод и семена', symbol: '🍒', place: 'После цветка', hint: 'Плод защищает семена, а семена помогают растению появиться в новом месте.' }
+];
+let plantGameState = null;
+
+function startPlantGame() {
+  plantGameState = { selected: null, placed: {}, hints: 0 };
+  renderPlantGame();
+  showScreen('plant-game');
+}
+
+function renderPlantGame() {
+  if (!plantGameState) return;
+  const cards = document.getElementById('plantPartCards');
+  const assembly = document.getElementById('plantAssembly');
+  const finish = document.getElementById('plantGameFinish');
+  if (!cards || !assembly || !finish) return;
+
+  cards.innerHTML = PLANT_GAME_PARTS.map(part => {
+    const used = Object.values(plantGameState.placed).includes(part.id);
+    const selected = plantGameState.selected === part.id;
+    return `<button class="plant-part-card ${selected ? 'selected' : ''} ${used ? 'used' : ''}"
+      type="button" ${used ? 'disabled' : ''}
+      aria-pressed="${selected}"
+      onclick="selectPlantPart('${part.id}')">
+      <span class="plant-part-symbol">${part.symbol}</span>
+      <b>${part.name}</b><small>${used ? 'Уже на схеме' : 'Выбрать'}</small>
+    </button>`;
+  }).join('');
+
+  assembly.innerHTML = PLANT_GAME_PARTS.map(part => {
+    const placed = plantGameState.placed[part.id] === part.id;
+    return `<button class="plant-slot ${placed ? 'filled' : ''}"
+      type="button" onclick="placePlantPart('${part.id}')"
+      aria-label="${part.name}: ${placed ? 'установлено' : 'пустое место'}">
+      <span class="plant-slot-symbol">${placed ? part.symbol : '✧'}</span>
+      <span><b>${part.name}</b><small>${placed ? 'На своём месте' : part.place}</small></span>
+      <em>${placed ? '✓' : 'Поставить'}</em>
+    </button>`;
+  }).join('');
+
+  const count = Object.keys(plantGameState.placed).length;
+  finish.disabled = count !== PLANT_GAME_PARTS.length;
+  if (count === PLANT_GAME_PARTS.length) {
+    document.getElementById('plantGameFeedback').textContent =
+      'Прекрасно! Все части растения заняли свои места. Можно завершить испытание.';
+  }
+}
+
+function selectPlantPart(id) {
+  if (!plantGameState) return;
+  if (Object.values(plantGameState.placed).includes(id)) return;
+  plantGameState.selected = id;
+  const part = PLANT_GAME_PARTS.find(item => item.id === id);
+  document.getElementById('plantGameFeedback').textContent =
+    `Выбрано: ${part.name}. Теперь найди для неё подходящее место на схеме.`;
+  renderPlantGame();
+}
+
+function placePlantPart(slotId) {
+  if (!plantGameState) return;
+  if (plantGameState.placed[slotId]) {
+    document.getElementById('plantGameFeedback').textContent =
+      'Это место уже заполнено. Можешь выбрать другую часть растения.';
+    return;
+  }
+  if (!plantGameState.selected) {
+    document.getElementById('plantGameFeedback').textContent =
+      'Сначала выбери карточку с частью растения.';
+    return;
+  }
+  if (plantGameState.selected !== slotId) {
+    const selected = PLANT_GAME_PARTS.find(item => item.id === plantGameState.selected);
+    document.getElementById('plantGameFeedback').textContent =
+      `Пока не подходит. Подумай, где находится часть «${selected.name}». Попробуй ещё раз!`;
+    return;
+  }
+
+  plantGameState.placed[slotId] = plantGameState.selected;
+  const part = PLANT_GAME_PARTS.find(item => item.id === slotId);
+  plantGameState.selected = null;
+  document.getElementById('plantGameFeedback').textContent =
+    `Верно! ${part.name}: ${part.hint}`;
+  renderPlantGame();
+}
+
+function plantGameShowHint() {
+  if (!plantGameState) return;
+  plantGameState.hints += 1;
+  const next = PLANT_GAME_PARTS.find(part => !plantGameState.placed[part.id]);
+  const familiar = currentFamiliar();
+  document.getElementById('plantGameHintTitle').textContent =
+    `${state.familiarName || (familiar && familiar.name) || 'Фамильяр'} шепчет`;
+  document.getElementById('plantGameHintText').textContent = next
+    ? `${next.name}: ${next.hint}`
+    : 'Все части уже собраны. Ты прекрасно справилась!';
+}
+
+function resetPlantGame() {
+  plantGameState = { selected: null, placed: {}, hints: 0 };
+  document.getElementById('plantGameHintTitle').textContent = 'Фамильяр рядом';
+  document.getElementById('plantGameHintText').textContent =
+    'Начни с корня: он находится в нижней части растения.';
+  document.getElementById('plantGameFeedback').textContent =
+    'Попробуем ещё раз. Выбери карточку с частью растения.';
+  renderPlantGame();
+}
+
+function finishPlantGame() {
+  if (!plantGameState ||
+      Object.keys(plantGameState.placed).length !== PLANT_GAME_PARTS.length) return;
+  document.getElementById('plantGameFeedback').textContent =
+    'Испытание завершено! Дариека бережно заносит твоё открытие в Травник.';
+  completeLesson();
+}
+
 
 /* =========================================================
    ПРОВЕРКИ ЗНАНИЙ

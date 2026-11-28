@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Literata:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <header class="topbar" id="topbar" hidden>
@@ -176,6 +176,32 @@
       </div>
     </section>
 
+
+
+    <section class="screen" id="screen-plant-game">
+      <div class="paper winter-game-paper">
+        <button class="text-button" onclick="backToLesson()">← Вернуться к уроку</button>
+        <p class="eyebrow">Мастерская Дариеки · Практическое испытание</p>
+        <h1>Собери растение</h1>
+        <p class="plant-game-intro">На заснеженном подоконнике Дариеки лежат карточки с частями растения. Выбери часть, а затем коснись подходящего места на схеме. Здесь важны наблюдательность и знания, а не скорость.</p>
+        <img class="plant-game-art" src="stroenie.jfif" alt="Схема строения растения">
+        <div class="plant-game-hint" id="plantGameHint" aria-live="polite">
+          <span class="plant-game-hint-icon">🦊</span>
+          <span><b id="plantGameHintTitle">Фамильяр рядом</b><span id="plantGameHintText">Начни с корня: он находится в нижней части растения.</span></span>
+          <button class="secondary plant-hint-button" onclick="plantGameShowHint()">Подсказка</button>
+        </div>
+        <h2 class="plant-game-subtitle">Части растения</h2>
+        <div class="plant-part-cards" id="plantPartCards"></div>
+        <h2 class="plant-game-subtitle">Собери схему</h2>
+        <div class="plant-assembly" id="plantAssembly"></div>
+        <p class="plant-game-feedback" id="plantGameFeedback" aria-live="polite">Выбери карточку с частью растения.</p>
+        <div class="plant-game-actions">
+          <button class="secondary" onclick="resetPlantGame()">Начать заново</button>
+          <button class="primary" id="plantGameFinish" onclick="finishPlantGame()" disabled>Завершить испытание</button>
+        </div>
+      </div>
+    </section>
+
     <section class="screen" id="screen-check">
       <div class="paper">
         <button class="text-button" onclick="backToLesson()">← Вернуться к уроку</button>
@@ -261,6 +287,6 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <footer>Школа травниц Дариеки <span>✧</span> Знания растут в своём темпе</footer>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

@@ -337,3 +337,100 @@ footer span { margin: 0 7px; color: var(--gold-light); }
 }
 .lesson-body ul { padding-left: 22px; line-height: 1.75; }
 .lesson-body li { margin: 6px 0; }
+
+
+/* =========================================================
+   ЗИМНИЕ АКЦЕНТЫ АКАДЕМИИ
+   Сезонный слой без замены базовой палитры и существующих иллюстраций.
+   ========================================================= */
+body::after {
+  content: "❄";
+  position: fixed;
+  z-index: 0;
+  top: 9vh;
+  right: 4vw;
+  color: #e7f0ec;
+  opacity: .23;
+  font-size: 34px;
+  pointer-events: none;
+  text-shadow: 0 0 18px #d9e9e8;
+}
+.app-shell, .topbar { position: relative; }
+.app-shell { z-index: 1; }
+.topbar { z-index: 30; }
+.winter-game-paper {
+  background-image:
+    radial-gradient(circle at 96% 2%, #dce8e8aa 0 2px, transparent 3px),
+    radial-gradient(circle at 3% 5%, #dce8e877 0 2px, transparent 3px),
+    linear-gradient(145deg, #fbf7ed, #f0e8d7);
+  border-top: 3px solid #b9c9c7;
+}
+.winter-game-paper h1::after {
+  content: "  ❄";
+  color: #91aaa9;
+  font: 400 .65em Georgia, serif;
+}
+.plant-game-intro { line-height: 1.75; }
+.plant-game-art {
+  display: block;
+  width: min(100%, 620px);
+  max-height: 310px;
+  margin: 18px auto;
+  border: 1px solid #b9c9c7;
+  border-radius: 7px;
+  object-fit: contain;
+  background: #f8f5eb;
+  box-shadow: 0 5px 18px #34473418;
+}
+.plant-game-hint {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 20px 0;
+  padding: 13px;
+  border: 1px solid #b6c8c7;
+  border-radius: 7px;
+  background: linear-gradient(120deg, #e8efeb, #f8f1e4);
+}
+.plant-game-hint-icon { font-size: 28px; }
+.plant-game-hint > span:nth-child(2) { flex: 1; min-width: 0; }
+.plant-game-hint b, .plant-game-hint span span { display: block; }
+.plant-game-hint b { color: #405747; }
+.plant-game-hint span span { margin-top: 3px; color: #655b49; font-size: 12px; line-height: 1.5; }
+.plant-hint-button { margin: 0; padding: 8px 11px; white-space: nowrap; }
+.plant-game-subtitle { margin: 22px 0 10px; color: #405747; font: 700 23px 'Cormorant Garamond', Georgia, serif; }
+.plant-part-cards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+.plant-part-card {
+  min-width: 0; padding: 12px 6px; border: 1px solid #c7b58f; border-radius: 6px;
+  color: var(--ink); background: #faf5e9; cursor: pointer; text-align: center;
+}
+.plant-part-card.selected { border-color: #718e88; outline: 2px solid #a9c2bc; background: #e8f0eb; }
+.plant-part-card.used { opacity: .55; background: #e6eadd; cursor: default; }
+.plant-part-symbol { display: block; margin-bottom: 5px; font-size: 27px; }
+.plant-part-card b, .plant-part-card small { display: block; }
+.plant-part-card b { font-size: 12px; }
+.plant-part-card small { margin-top: 4px; color: #766b59; font-size: 10px; }
+.plant-assembly { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.plant-slot {
+  display: flex; align-items: center; gap: 9px; min-width: 0; padding: 12px;
+  border: 1px dashed #b6a47e; border-radius: 6px; color: var(--ink);
+  background: #f8f1e4; text-align: left; cursor: pointer;
+}
+.plant-slot.filled { border-style: solid; border-color: #8da18a; background: #e8eddf; }
+.plant-slot-symbol { flex: 0 0 32px; font-size: 25px; text-align: center; }
+.plant-slot > span:nth-child(2) { flex: 1; min-width: 0; }
+.plant-slot b, .plant-slot small { display: block; }
+.plant-slot b { color: #405747; }
+.plant-slot small { margin-top: 3px; color: #766b59; font-size: 11px; line-height: 1.4; }
+.plant-slot em { color: #71816b; font-size: 11px; font-style: normal; white-space: nowrap; }
+.plant-game-feedback { min-height: 42px; margin: 16px 0 4px; padding: 11px 13px; border-left: 3px solid #9aafaa; background: #edf1e9; color: #4e5e4a; line-height: 1.55; }
+.plant-game-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.plant-game-actions button { margin: 8px 6px 0 0; }
+.plant-game-actions button:disabled { opacity: .45; cursor: not-allowed; }
+@media (max-width: 600px) {
+  .plant-part-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .plant-assembly { grid-template-columns: 1fr; }
+  .plant-game-hint { align-items: flex-start; flex-wrap: wrap; }
+  .plant-hint-button { margin-left: 39px; }
+  .plant-game-art { max-height: 230px; }
+}
