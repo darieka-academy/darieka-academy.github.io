@@ -1212,6 +1212,7 @@ function persist() {
   state.updatedAt = new Date().toISOString();
   lsSet(STORE_V2, JSON.stringify(state));
   updateHeader();
+  updateMenuStatus();
 }
 
 /* =========================================================
@@ -1226,13 +1227,15 @@ function showScreen(name) {
   const target = document.getElementById(`screen-${name}`);
   if (target) target.classList.add('active');
 
-  if (name === 'home') {
+  if (name === 'map') {
     renderHome();
     restoreMapPage();
   }
+  if (name === 'home') updateMenuStatus();
 
   if (name === 'intro') renderIntro();
   if (name === 'familiar-profile') renderFamiliarProfile();
+  updateHeader();
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -1259,6 +1262,8 @@ function updateHeader() {
   if (!bar) return;
 
   const activeScreens = [
+    'map',
+    'workshop',
     'chapter',
     'section',
     'lesson',
@@ -1270,11 +1275,20 @@ function updateHeader() {
   ];
 
   const homeActive = document.getElementById('screen-home')?.classList.contains('active');
+  const mapActive = document.getElementById('screen-map')?.classList.contains('active');
   const otherActive = activeScreens.some(name =>
     document.getElementById(`screen-${name}`)?.classList.contains('active')
   );
 
-  bar.hidden = !state.name || (!homeActive && !otherActive);
+  bar.hidden = !state.name || homeActive || (!mapActive && !otherActive);
+
+  const gameNav = document.getElementById('gameNav');
+  if (gameNav) {
+    const onboarding = ['preview', 'welcome', 'familiar', 'intro'].some(name =>
+      document.getElementById(`screen-${name}`)?.classList.contains('active')
+    );
+    gameNav.hidden = !state.name || onboarding;
+  }
 
   const name = document.getElementById('studentNameTop');
   const exp = document.getElementById('expTop');
@@ -1283,6 +1297,26 @@ function updateHeader() {
   if (name) name.textContent = state.name || 'Ученица';
   if (exp) exp.textContent = state.exp;
   if (rank) rank.textContent = rankTitle();
+}
+
+function updateMenuStatus() {
+  const name = document.getElementById('menuStudentName');
+  if (!name) return;
+  const rank = document.getElementById('menuStudentRank');
+  const exp = document.getElementById('menuExp');
+  const fill = document.getElementById('menuExpFill');
+  const welcome = document.getElementById('menuWelcome');
+  if (name) name.textContent = state.name || 'Путешественница';
+  if (rank) rank.textContent = rankTitle();
+  if (exp) exp.textContent = String(state.exp || 0);
+  if (fill) fill.style.width = `${Math.max(0, state.exp % 100)}%`;
+  if (welcome) welcome.textContent = state.name
+    ? `С возвращением, ${state.name}. Куда сегодня отправимся?`
+    : 'Твоя история начинается здесь…';
+}
+
+function openWorkshop() {
+  showScreen('workshop');
 }
 
 function rankTitle() {
@@ -1788,7 +1822,7 @@ function completeLessonQuietly() {
     openChapter(ref.chapter);
     openChapterLesson(ref.chapter + 1, 0);
   } else {
-    showScreen('home');
+    showScreen('map');
     toast('Материал прочитан. Дариека ждёт тебя на карте Академии.');
   }
 }
@@ -2287,7 +2321,7 @@ function continueAfterReward() {
     document.getElementById('rewardNumber').textContent = 'Глава IV завершена';
     document.getElementById('rewardBookNote').textContent = 'Все записи сохранены в твоих книгах.';
     document.querySelector('#screen-reward .primary').textContent = 'Вернуться в Академию';
-    document.querySelector('#screen-reward .primary').onclick = () => showScreen('home');
+    document.querySelector('#screen-reward .primary').onclick = () => showScreen('map');
     showScreen('reward');
   }
 }
@@ -2812,7 +2846,7 @@ function initMapPager() {
     if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
 
     if (
-      !document.getElementById('screen-home').classList.contains('active') ||
+      !document.getElementById('screen-map').classList.contains('active') ||
       !document.getElementById('modal').hidden
     ) {
       return;
@@ -2834,7 +2868,7 @@ function initMapPager() {
 function openProfile() {
   state.ui.mapPage = 2;
   persist();
-  showScreen('home');
+  showScreen('map');
 }
 
 /* =========================================================

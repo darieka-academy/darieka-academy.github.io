@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Literata:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
   <header class="topbar" id="topbar" hidden>
@@ -21,7 +21,7 @@
       <span class="exp-counter">✧ <b id="expTop">0</b> опыта</span>
       <button class="small-button" onclick="openBook('grimoire')">Гримуар</button>
       <button class="small-button" onclick="openBook('travnik')">Травник</button>
-      <button class="small-button" onclick="showScreen('home')">Карта</button>
+      <button class="small-button" onclick="showScreen('map')">Карта</button>
     </div>
   </header>
 
@@ -80,6 +80,23 @@
     </section>
 
     <section class="screen" id="screen-home">
+      <div class="main-menu">
+        <div class="menu-status">
+          <button class="menu-student" onclick="openProfile()" aria-label="Открыть профиль ученицы">
+            <span class="menu-student-name" id="menuStudentName">Ученица</span>
+            <span class="menu-student-rank" id="menuStudentRank">Ученица Академии</span>
+          </button>
+          <div class="menu-exp">
+            <div class="menu-exp-line"><span>Опыт</span><b id="menuExp">0</b></div>
+            <div class="menu-exp-track"><span id="menuExpFill"></span></div>
+          </div>
+        </div>
+        <div class="main-menu-spacer"></div>
+        <p class="menu-welcome" id="menuWelcome">Твоя история продолжается…</p>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-map">
       <div class="paper home-paper">
         <p class="eyebrow">Зачарованный лес Дариеки</p>
         <h1 id="homeGreeting">Карта Академии</h1>
@@ -139,9 +156,21 @@
       </div>
     </section>
 
+    <section class="screen" id="screen-workshop">
+      <div class="paper">
+        <p class="eyebrow">Практика Академии</p>
+        <h1>Мастерская</h1>
+        <p>Практические испытания открываются внутри глав — вместе с историей и заданиями Дариеки.</p>
+        <div class="workshop-actions">
+          <button class="primary large" onclick="showScreen('map')">Выбрать главу и испытание</button>
+          <button class="secondary" onclick="openBook('grimoire')">Открыть гримуар</button>
+        </div>
+      </div>
+    </section>
+
     <section class="screen" id="screen-chapter">
       <div class="paper">
-        <button class="text-button" onclick="showScreen('home')">← На карту Академии</button>
+        <button class="text-button" onclick="showScreen('map')">← На карту Академии</button>
         <p class="eyebrow" id="chapterKicker"></p>
         <h1 id="chapterTitle"></h1>
         <p id="chapterDescription"></p>
@@ -231,7 +260,7 @@
 
     <section class="screen" id="screen-book">
       <div class="paper book-paper">
-        <button class="text-button" onclick="showScreen('home')">← На карту Академии</button>
+        <button class="text-button" onclick="showScreen('map')">← На карту Академии</button>
         <p class="eyebrow" id="bookKicker">Личная книга ученицы</p>
         <h1 id="bookTitle"></h1>
         <p id="bookDescription"></p>
@@ -245,7 +274,7 @@
 
     <section class="screen" id="screen-seals">
       <div class="paper">
-        <button class="text-button" onclick="showScreen('home')">← На карту Академии</button>
+        <button class="text-button" onclick="showScreen('map')">← На карту Академии</button>
         <p class="eyebrow">Коллекция ученицы</p>
         <h1>Печати Академии</h1>
         <p>Каждая печать отмечает пройденное испытание. Полученные знаки остаются с тобой.</p>
@@ -255,7 +284,7 @@
 
     <section class="screen" id="screen-familiar-profile">
       <div class="paper">
-        <button class="text-button" onclick="showScreen('home')">← На карту</button>
+        <button class="text-button" onclick="showScreen('map')">← На карту</button>
         <p class="eyebrow">Твой спутник</p>
         <h1 id="profileFamiliarName"></h1>
         <div id="profileFamiliarArt"></div>
@@ -270,10 +299,31 @@
         <p class="eyebrow">Новый путь</p>
         <h1>Всё начинается заново</h1>
         <p id="resetDoneText"></p>
-        <button class="primary" onclick="showScreen('home')">Вернуться на карту</button>
+        <button class="primary" onclick="showScreen('map')">Вернуться на карту</button>
       </div>
     </section>
   </main>
+
+  <nav class="game-nav" id="gameNav" aria-label="Главное меню" hidden>
+    <button class="game-nav-item" onclick="showScreen('home')" aria-label="Главная">
+      <img src="assets/menu/06_domik.png" alt=""><span>Главная</span>
+    </button>
+    <button class="game-nav-item" onclick="showScreen('map')" aria-label="Обучение">
+      <img src="assets/menu/05_shapka.png" alt=""><span>Обучение</span>
+    </button>
+    <button class="game-nav-item" onclick="openSeals()" aria-label="Коллекция">
+      <img src="assets/menu/04_sumka.png" alt=""><span>Коллекция</span>
+    </button>
+    <button class="game-nav-item" onclick="openWorkshop()" aria-label="Мастерская">
+      <img src="assets/menu/03_stupka.png" alt=""><span>Мастерская</span>
+    </button>
+    <button class="game-nav-item" onclick="openBook('travnik')" aria-label="Библиотека">
+      <img src="assets/menu/02_knigi_svecha.png" alt=""><span>Библиотека</span>
+    </button>
+    <button class="game-nav-item" onclick="openProfile()" aria-label="Настройки">
+      <img src="assets/menu/01_sherestenki.png" alt=""><span>Настройки</span>
+    </button>
+  </nav>
 
   <div class="modal" id="modal" hidden>
     <div class="modal-backdrop" onclick="closeModal()"></div>
@@ -287,6 +337,6 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <footer>Школа травниц Дариеки <span>✧</span> Знания растут в своём темпе</footer>
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
