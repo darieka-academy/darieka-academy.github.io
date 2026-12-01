@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Literata:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
 </head>
 <body>
   <header class="topbar" id="topbar" hidden>
@@ -116,7 +116,13 @@
 
         <div class="map-pager" id="mapPager" tabindex="0" aria-label="Карта Академии: три страницы">
           <div class="map-page" id="mapPage0" role="tabpanel" aria-labelledby="mapTab0">
-            <p class="map-page-title">Дорога ученицы · главы Академии</p>
+            <p class="map-page-title">Первое путешествие</p>
+            <button class="road-launch-card" onclick="openRoadChapter()">
+              <img src="assets/chapters/chapter-1/ep01_heroine_at_forest_edge.png" alt="Путешественница у старого леса">
+              <span><b>Дорога к Дариеке</b><small>Глава I · На пороге старого леса</small><em id="roadProgressLabel">Пять эпизодов · начать путешествие</em></span>
+              <strong>Открыть путь →</strong>
+            </button>
+            <p class="map-page-title">Обучение в Академии</p>
             <div id="chapterCards" class="chapter-grid"></div>
             <div class="story-note"><b>Письмо Дариеки</b><p id="homeLetter">«Не нужно спешить. У каждого знания своё время, а у каждой тропинки — своя история».</p></div>
           </div>
@@ -136,7 +142,7 @@
                 <span><b>Коллекция печатей</b><small>Знаки пройденных испытаний</small><em id="sealCount">0 из 10</em></span>
               </button>
               <button class="home-tile" onclick="openFamiliar()">
-                <img id="familiarTileImage" src="f1.jfif" alt="Фамильяр">
+                <img id="familiarTileImage" src="assets/chapters/chapter-1/001_sova.png" alt="Фамильяр">
                 <span><b>Мой фамильяр</b><small id="familiarTileName">Верный спутник</small></span>
               </button>
             </div>
@@ -165,6 +171,16 @@
           <button class="primary large" onclick="showScreen('map')">Выбрать главу и испытание</button>
           <button class="secondary" onclick="openBook('grimoire')">Открыть гримуар</button>
         </div>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-adventure">
+      <div class="road-shell">
+        <div class="road-topline">
+          <button class="text-button" onclick="showScreen('map')">← К карте</button>
+          <span id="roadEpisodeCounter">Эпизод 1 из 5</span>
+        </div>
+        <div id="adventureContent" aria-live="polite"></div>
       </div>
     </section>
 
@@ -321,7 +337,7 @@
       <img src="assets/menu/02_knigi_svecha.png" alt=""><span>Библиотека</span>
     </button>
     <button class="game-nav-item" onclick="openProfile()" aria-label="Настройки">
-      <img src="assets/menu/01_sherestenki.png" alt=""><span>Настройки</span>
+      <img src="assets/menu/01_shesterenki.png" alt=""><span>Настройки</span>
     </button>
   </nav>
 
@@ -337,6 +353,6 @@
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <footer>Школа травниц Дариеки <span>✧</span> Знания растут в своём темпе</footer>
-  <script src="app.js?v=8"></script>
+  <script src="app.js?v=9"></script>
 </body>
 </html>

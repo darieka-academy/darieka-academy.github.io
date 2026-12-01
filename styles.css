@@ -128,10 +128,10 @@ textarea { resize: vertical; line-height: 1.6; }
 .text-button { display: inline-block; margin: 0 0 12px; padding: 5px 0; color: #78633d; font-size: 14px; text-align: left; }
 .text-button:hover { text-decoration: underline; }
 
-.familiar-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
-.familiar-choice { padding: 10px; border: 1px solid #c4b28e; border-radius: 5px; color: var(--ink); background: #f8f1e4; text-align: left; cursor: pointer; }
+.familiar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 24px 0; }
+.familiar-choice { padding: 12px; border: 1px solid #c4b28e; border-radius: 5px; color: var(--ink); background: #f8f1e4; text-align: left; cursor: pointer; }
 .familiar-choice.selected { outline: 3px solid var(--gold); background: #fff8e8; }
-.familiar-choice img { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 9px; border-radius: 3px; object-fit: cover; }
+.familiar-choice img { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 9px; border-radius: 3px; object-fit: contain; background: #e9e1d1; }
 .familiar-choice b, .familiar-choice small { display: block; }
 .familiar-choice small { margin-top: 5px; color: #6c604e; font-size: 11px; line-height: 1.45; }
 .home-familiar { display: flex; align-items: center; gap: 14px; margin: 20px 0; padding: 11px 15px; border: 1px solid #c6b58f; border-radius: 5px; background: #e4dac6; }
@@ -487,3 +487,83 @@ body { padding-bottom: 94px; }
   .game-nav-item span { font-size: 9px; letter-spacing: -.2px; }
 }
 @media (max-width: 360px) { .game-nav-item img { width: 29px; height: 29px; } .game-nav-item span { font-size: 8px; } }
+
+
+/* ===== ДОРОГА К ДАРИЕке: игровая глава I ===== */
+.road-shell{width:min(100%,1080px);margin:0 auto;padding:clamp(12px,3vw,28px);color:#342b20}
+.road-topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;color:#786548;font-size:13px}
+.road-heading{max-width:850px;margin:0 auto 18px;text-align:center}
+.road-heading h1{margin:4px 0 8px;color:#3e4938;font:700 clamp(30px,5vw,48px) 'Cormorant Garamond',Georgia,serif}
+.road-heading>p:not(.eyebrow){max-width:720px;margin:0 auto;color:#6b604e;line-height:1.6}
+.road-progress{display:flex;justify-content:center;gap:9px;margin:16px 0}
+.road-progress span{display:grid;place-items:center;width:30px;height:30px;border:1px solid #c6b58f;border-radius:50%;background:#f5eddd;color:#857455;font-size:12px}
+.road-progress span.current{border-color:#9c773b;background:#dfc58e;color:#43331d;box-shadow:0 0 0 3px #dfc58e55}
+.road-progress span.done{background:#50634a;color:#fff4df;border-color:#50634a}
+.road-scene{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;border:1px solid #bba77d;border-radius:12px;box-shadow:0 12px 30px #30241722}
+.portrait-scene{max-height:72vh;object-fit:contain;background:#1f2c24}
+.road-story-card,.road-sound-card{max-width:860px;margin:16px auto;padding:clamp(16px,3vw,24px);border:1px solid #cbbb99;border-radius:12px;background:#f8f1e4;box-shadow:0 8px 24px #35281812}
+.road-story-card h2,.road-sound-card h2{margin:0 0 8px;color:#46543d;font:700 27px 'Cormorant Garamond',Georgia,serif}
+.road-story-card p,.road-sound-card p{line-height:1.65}
+.road-letter{display:block;width:min(180px,45%);max-height:180px;object-fit:contain;margin:12px auto;filter:drop-shadow(0 5px 8px #0002)}
+.road-story-card blockquote{margin:14px 0 0;padding:14px 18px;border-left:3px solid #b58b4a;background:#eee3cf;color:#51432f;line-height:1.7}
+.road-pick-count{text-align:center;color:#6c5a3e;margin:12px}
+.road-item-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.road-item{min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 8px;border:1px solid #c8b994;border-radius:10px;background:#fffaf0;color:#3e382b;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.road-item img{width:100%;height:clamp(90px,16vw,150px);object-fit:contain}
+.road-item b{font:700 19px 'Cormorant Garamond',Georgia,serif}
+.road-item small{font-size:11px;color:#58704d}
+.road-item.picked{border:2px solid #758a5e;background:#e8eddc;transform:translateY(-2px)}
+.road-scene-wrap,.road-stream-wrap{position:relative;max-width:1000px;margin:0 auto;overflow:hidden;border-radius:12px}
+.road-hotspot{position:absolute;transform:translate(-50%,-50%);border:2px dashed #fff3c4;border-radius:50%;background:#b18a3d55;color:#fff;font-size:20px;font-weight:700;box-shadow:0 0 0 2px #4c3b2255;touch-action:manipulation;cursor:pointer}
+.road-hotspot:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.road-hotspot.found{border:2px solid #e8d69c;background:#526b49dd;box-shadow:0 0 0 3px #fff5}
+.road-found-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px auto}
+.road-found-list span{padding:7px 11px;border-radius:20px;background:#e9dfca;color:#78694f;font-size:12px}
+.road-found-list span.found{background:#dce7d2;color:#43573a}
+.road-feedback{max-width:850px;margin:14px auto;padding:13px 16px;border:1px solid #d2bd94;border-radius:9px;background:#f5ead5;color:#57472f;line-height:1.55}
+.road-feedback.success{border-color:#9dad88;background:#e8eedf;color:#3f5338}
+.road-feedback p{margin:5px 0}
+.road-sound-card{text-align:center}
+.sound-play{padding:12px 22px;border:1px solid #a68a56;border-radius:30px;background:#52664b;color:#fff8e9;font-weight:600;cursor:pointer}
+.road-choice-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.road-choice{min-height:54px;padding:12px;border:1px solid #c7b58f;border-radius:9px;background:#fffaf0;color:#433a2b;cursor:pointer;line-height:1.4}
+.road-choice:hover,.road-choice:focus-visible{border-color:#71855d;background:#edf0e3}
+.road-stream-wrap{isolation:isolate}
+.stream-shimmer{position:absolute;inset:48% 0 0;background:linear-gradient(110deg,transparent 15%,#d7eaff22 35%,transparent 55%,#d7eaff25 72%,transparent);background-size:220% 100%;animation:streamFlow 5s linear infinite;pointer-events:none}
+.road-stream-wrap.observed .stream-shimmer{animation-duration:10s;opacity:.5}
+.snow-drift{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff9 1px,transparent 1.8px),radial-gradient(#fff7 1px,transparent 2px);background-size:47px 53px,83px 91px;background-position:0 0,24px 35px;animation:snowFall 12s linear infinite}
+@keyframes streamFlow{to{background-position:-220% 0}}
+@keyframes snowFall{to{background-position:0 180px,24px 220px}}
+.road-map-image{max-height:56vh;object-fit:contain;background:#e9dfca}
+.road-clue-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,1fr);align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #e1d5bd}
+.road-clue-row select{width:100%;padding:11px;border:1px solid #bfae8a;border-radius:7px;background:#fffaf0;color:#40382a}
+.road-final-reward{max-width:700px;margin:18px auto;padding:20px;text-align:center;border:1px solid #b9a477;border-radius:12px;background:#f7efdf}
+.road-final-reward img{width:min(220px,55%);max-height:220px;object-fit:contain}
+.road-final-reward h2{color:#46543d;font:700 29px 'Cormorant Garamond',Georgia,serif}
+.road-launch-card{display:grid;grid-template-columns:130px 1fr auto;align-items:center;gap:16px;width:100%;margin:12px 0 22px;padding:12px;border:1px solid #b9a77f;border-radius:12px;background:#f7efdf;color:#3e392d;text-align:left;cursor:pointer}
+.road-launch-card img{width:130px;height:100px;object-fit:cover;object-position:50% 40%;border-radius:8px}
+.road-launch-card b,.road-launch-card small,.road-launch-card em{display:block}
+.road-launch-card b{font:700 25px 'Cormorant Garamond',Georgia,serif;color:#43513c}
+.road-launch-card small{margin:3px 0;color:#6e614b}
+.road-launch-card em{font-size:12px;color:#8a7046;font-style:normal}
+.road-launch-card strong{color:#64744f;white-space:nowrap}
+@media(max-width:620px){.road-shell{padding:10px}.road-item-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.road-item img{height:110px}.road-choice-list{grid-template-columns:1fr}.road-clue-row{grid-template-columns:1fr;gap:6px}.road-launch-card{grid-template-columns:88px 1fr;gap:10px}.road-launch-card img{width:88px;height:88px}.road-launch-card strong{grid-column:2}.road-heading h1{font-size:34px}.road-scene{max-height:none}}
+.road-stream-wrap.motion-paused .stream-shimmer,.road-stream-wrap.motion-paused .snow-drift{animation-play-state:paused}
+.road-optional{margin:12px 0;padding:10px;border:1px dashed #bda77c;border-radius:8px;background:#f1e7d3}
+.road-optional summary{cursor:pointer;color:#5a6749;font-weight:600}
+.road-optional .road-choice{display:block;width:100%;margin:7px 0;text-align:left}
+@media(prefers-reduced-motion:reduce){.stream-shimmer,.snow-drift{animation:none!important}}
+
+
+/* Полноэкранное главное меню: без старых полей сайта по краям */
+html,body{min-height:100%;margin:0}
+body.is-home-screen{padding:0;overflow:hidden;background:#1b2a21}
+body.is-home-screen footer,body.is-home-screen .topbar{display:none!important}
+body.is-home-screen .app-shell{width:100%;max-width:none;margin:0;padding:0}
+body.is-home-screen #screen-home{position:fixed;inset:0;z-index:40;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#1b2a21}
+body.is-home-screen #screen-home.active{display:block}
+body.is-home-screen .main-menu{width:100%;height:100%;min-height:100vh;min-height:100dvh;border:0;border-radius:0;background-position:center center;background-size:cover;box-shadow:none}
+body.is-home-screen .menu-status{position:absolute;top:max(12px,env(safe-area-inset-top));left:clamp(10px,2.5vw,28px);margin:0;max-width:min(420px,calc(100% - 20px));}
+body.is-home-screen .menu-welcome{margin-bottom:calc(94px + env(safe-area-inset-bottom));}
+body.is-home-screen .game-nav{bottom:max(8px,env(safe-area-inset-bottom));}
+@media(max-width:520px){body.is-home-screen .menu-status{top:max(8px,env(safe-area-inset-top));left:8px;right:8px;max-width:none}body.is-home-screen .menu-welcome{max-width:85%;margin-bottom:calc(84px + env(safe-area-inset-bottom))}}

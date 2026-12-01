@@ -11,32 +11,12 @@ const ASSETS = {
   chapter3: 'bazik7.jfif',
   chapter4: 'bazik1.jfif',
   familiars: [
-    {
-      id: 'cat',
-      name: 'Чёрный кот',
-      image: 'f1.jfif',
-      video: 'f1video.mp4',
-      description: 'Наблюдательный и независимый спутник. Он замечает то, что скрыто в тени, и любит устраиваться рядом с раскрытыми книгами.'
-    },
-    {
-      id: 'rabbit',
-      name: 'Лесной кролик',
-      image: 'f2.jfif',
-      video: 'f2video.mp4',
-      description: 'Добрый и чуткий спутник. Он первым замечает тихие перемены в лесу и никогда не пропускает интересную тропинку.'
-    },
-    {
-      id: 'fox',
-      name: 'Лисёнок',
-      image: 'f3.jfif',
-      description: 'Любознательный и находчивый спутник. Он умеет находить необычные следы и обожает маленькие загадки.'
-    },
-    {
-      id: 'woodland',
-      name: 'Лесной хранитель',
-      image: 'f4.jfif',
-      description: 'Мудрый и спокойный спутник. Он хранит старые лесные истории и напоминает о бережном отношении к природе.'
-    }
+    { id: 'owl', name: 'Сова', image: 'assets/chapters/chapter-1/001_sova.png', description: 'Внимательная и рассудительная спутница. Замечает то, что скрыто среди ветвей, и помогает связывать подсказки.' },
+    { id: 'squirrel', name: 'Белка', image: 'assets/chapters/chapter-1/002_belka.png', description: 'Проворная и запасливая спутница. Помнит лесные тропинки и всегда замечает маленькие находки.' },
+    { id: 'hedgehog', name: 'Ёж', image: 'assets/chapters/chapter-1/003_yozh.png', description: 'Осторожный и добрый спутник. Не торопится, внимательно изучает следы и любит тихие уголки леса.' },
+    { id: 'hare', name: 'Заяц', image: 'assets/chapters/chapter-1/004_zayac.png', description: 'Чуткий и быстрый спутник. Слышит шорохи издалека и первым замечает перемены вокруг.' },
+    { id: 'woodpecker', name: 'Дятел', image: 'assets/chapters/chapter-1/005_dyatel.png', description: 'Настойчивый и наблюдательный спутник. Его стук помогает прислушиваться к ритмам леса.' },
+    { id: 'robin', name: 'Малиновка', image: 'assets/chapters/chapter-1/006_malinovka.png', description: 'Дружелюбная и звонкая спутница. Помогает замечать тихие звуки и не терять дорогу.' }
   ]
 };
 
@@ -1048,6 +1028,22 @@ function defaultState() {
       travnik: '',
       grimoire: ''
     },
+    road: {
+      currentEpisode: 1,
+      episode1Step: 0,
+      letterRead: false,
+      selectedPackItems: [],
+      foundObjects: [],
+      soundAnswers: [],
+      streamObserved: false,
+      streamChoice: '',
+      finalMatches: {},
+      completedEpisodes: [],
+      inventory: [],
+      skills: [],
+      diary: [],
+      completed: false
+    },
     ui: {
       mapPage: 0,
       mapSwiped: false
@@ -1063,8 +1059,11 @@ function normalizeState(raw) {
 
   out.version = SAVE_VERSION;
   out.name = cleanInput(s.name, NAME_MAX);
-  out.familiarId = familiarIds.includes(s.familiarId) ? s.familiarId : '';
-  out.familiarName = cleanInput(s.familiarName, FAMILIAR_NAME_MAX);
+  const legacyFamiliarMap = { cat: 'owl', rabbit: 'hare', fox: 'squirrel', woodland: 'hedgehog' };
+  out.familiarId = familiarIds.includes(s.familiarId) ? s.familiarId : (legacyFamiliarMap[s.familiarId] || '');
+  const legacyDefaultNames = { 'Чёрный кот': 'Сова', 'Лесной кролик': 'Заяц', 'Лисёнок': 'Белка', 'Лесной хранитель': 'Ёж' };
+  const savedFamiliarName = cleanInput(s.familiarName, FAMILIAR_NAME_MAX);
+  out.familiarName = out.familiarId ? (legacyDefaultNames[savedFamiliarName] || savedFamiliarName) : '';
   out.exp = Math.max(0, parseInt(s.exp, 10) || 0);
 
   out.completed = {
@@ -1095,6 +1094,24 @@ function normalizeState(raw) {
   } else if (typeof s.notes === 'string') {
     out.notes.grimoire = s.notes;
   }
+
+  const road = s.road && typeof s.road === 'object' ? s.road : {};
+  out.road = {
+    currentEpisode: Math.min(5, Math.max(1, Number(road.currentEpisode) || 1)),
+    episode1Step: Math.min(2, Math.max(0, Number(road.episode1Step) || 0)),
+    letterRead: !!road.letterRead,
+    selectedPackItems: Array.isArray(road.selectedPackItems) ? [...new Set(road.selectedPackItems.filter(x => ['lantern','vial','bread','book','needle','mirror'].includes(x)))].slice(0,3) : [],
+    foundObjects: Array.isArray(road.foundObjects) ? [...new Set(road.foundObjects.filter(x => ['feather','tracks','key','bark'].includes(x)))] : [],
+    soundAnswers: Array.isArray(road.soundAnswers) ? road.soundAnswers.slice(0,3).map(x => !!x) : [],
+    streamObserved: !!road.streamObserved,
+    streamChoice: ['stones','middle'].includes(road.streamChoice) ? road.streamChoice : '',
+    finalMatches: road.finalMatches && typeof road.finalMatches === 'object' ? road.finalMatches : {},
+    completedEpisodes: Array.isArray(road.completedEpisodes) ? [...new Set(road.completedEpisodes.map(Number).filter(x => x >= 1 && x <= 5))] : [],
+    inventory: Array.isArray(road.inventory) ? [...new Set(road.inventory.filter(x => typeof x === 'string'))] : [],
+    skills: Array.isArray(road.skills) ? [...new Set(road.skills.filter(x => typeof x === 'string'))] : [],
+    diary: Array.isArray(road.diary) ? road.diary.filter(x => typeof x === 'string').slice(-20) : [],
+    completed: !!road.completed
+  };
 
   const ui = s.ui && typeof s.ui === 'object' ? s.ui : {};
   out.ui = {
@@ -1232,8 +1249,10 @@ function showScreen(name) {
     restoreMapPage();
   }
   if (name === 'home') updateMenuStatus();
+  document.body.classList.toggle('is-home-screen', name === 'home');
 
   if (name === 'intro') renderIntro();
+  if (name === 'adventure') renderRoadEpisode(state.road.currentEpisode);
   if (name === 'familiar-profile') renderFamiliarProfile();
   updateHeader();
 
@@ -1271,7 +1290,8 @@ function updateHeader() {
     'reward',
     'book',
     'seals',
-    'familiar-profile'
+    'familiar-profile',
+    'adventure'
   ];
 
   const homeActive = document.getElementById('screen-home')?.classList.contains('active');
@@ -1464,12 +1484,15 @@ function renderHome() {
   document.getElementById('homeGreeting').textContent =
     state.name ? `Академия ждёт тебя, ${state.name}` : 'Карта Академии';
 
+  const roadLabel = document.getElementById('roadProgressLabel');
+  if (roadLabel) roadLabel.textContent = state.road.completed ? 'Путешествие завершено · знак Дариеки получен' : `${state.road.completedEpisodes.length} из 5 эпизодов пройдено`;
+
   document.getElementById('homeFamiliar').innerHTML = familiar
     ? `${familiarMarkup(familiar, true)}<span><b>${esc(state.familiarName)}</b><small>Твой фамильяр и спутник</small></span>`
     : '';
 
   document.getElementById('familiarTileImage').src =
-    familiar ? familiar.image : 'f1.jfif';
+    familiar ? familiar.image : 'assets/chapters/chapter-1/001_sova.png';
 
   document.getElementById('familiarTileName').textContent =
     state.familiarName || 'Выбрать фамильяра';
@@ -2874,6 +2897,134 @@ function openProfile() {
 /* =========================================================
    ЗАПУСК
    ========================================================= */
+
+
+/* =========================================================
+   ГЛАВА I · ДОРОГА К ДАРИЕке
+   Пять разных игровых эпизодов. Сохранение — в localStorage.
+   ========================================================= */
+const ROAD_ITEMS = [
+  { id:'lantern', name:'Фонарь', image:'05_fonar.png', use:'В эпизоде поиска может мягко подсветить одну область' },
+  { id:'vial', name:'Пустой флакон', image:'06_flakon.png', use:'Сохранит необычную находку в будущей главе' },
+  { id:'bread', name:'Кусочек хлеба', image:'04_hleb.png', use:'Может пригодиться для мирного знакомства с лесным зверьком' },
+  { id:'book', name:'Толстая книга', image:'03_kniga.png', use:'Тяжёлая, но иногда полезно иметь под рукой записи' },
+  { id:'needle', name:'Нить и игла', image:'02_katushka.png', use:'Позволит починить ремешок в одной из будущих сцен' },
+  { id:'mirror', name:'Серебряное зеркальце', image:'01_zerkalo.png', use:'Поможет заметить отражённый знак в дальней дороге' }
+];
+const ROAD_FOUND = {
+  feather:{title:'Перо на снегу',text:'Перо лежит отдельно от следов. Оно подсказывает, что здесь недавно пролетала птица, но одного пера недостаточно, чтобы определить её вид.'},
+  tracks:{title:'Следы на тропе',text:'Отпечатки лап уходят в сторону ручья. По следам можно предположить направление движения, но осторожный наблюдатель не делает вывод по одному признаку.'},
+  key:{title:'Старый ключ',text:'Ключ лежит у края тропы. На его головке вырезан тот же узор, что и на коре дерева.'},
+  bark:{title:'Знак на коре',text:'На стволе вырезан знак с тремя расходящимися линиями. Кажется, он оставлен не случайно.'}
+};
+const ROAD_SOUNDS = [
+  {id:'wind',title:'Ветер в хвое',file:'wind_trees.wav',textHint:'Длинный мягкий шелест, который постепенно усиливается и стихает.',question:'Какой звук ты услышала?',options:[['wind','Ветер шевелит хвою'],['bird','Птица стучит по стволу'],['water','Вода журчит между камнями']],fact:'Ветер шелестит сразу во многих ветвях, поэтому звук получается широким и непрерывным.'},
+  {id:'woodpecker',title:'Стук дятла',file:'woodpecker.wav',textHint:'Короткая серия чётких сухих ударов с небольшими паузами.',question:'Что отбивает такой ритм?',options:[['water','Быстрый ручей'],['woodpecker','Дятел стучит по дереву'],['wind','Ветер в соснах']],fact:'Дятел делает короткие повторяющиеся удары клювом по стволу.'},
+  {id:'stream',title:'Лесной ручей',file:'forest_stream.wav',textHint:'Непрерывное переливчатое журчание, будто вода обходит камни.',question:'Откуда доносится этот звук?',options:[['bird','От птицы на ветке'],['wind','От ветра в кронах'],['water','От воды, бегущей по камням']],fact:'У воды слышно ровное журчание и множество мелких переливов.'}
+];
+const ROAD_BASE = 'assets/chapters/chapter-1/';
+let roadAudio = null;
+
+function openRoadChapter(){
+  if (!state.road) state.road = defaultState().road;
+  state.road.currentEpisode = state.road.completedEpisodes.length ? Math.min(5, Math.max(1, state.road.currentEpisode || 1)) : 1;
+  persist();
+  showScreen('adventure');
+}
+function roadSave(){ persist(); }
+function roadDone(ep){ return state.road.completedEpisodes.includes(ep); }
+function roadFinishEpisode(ep, skill, diaryText){
+  const r=state.road;
+  if(!r.completedEpisodes.includes(ep)){
+    r.completedEpisodes.push(ep); r.completedEpisodes.sort((a,b)=>a-b);
+    state.exp += 10;
+    if(skill && !r.skills.includes(skill)) r.skills.push(skill);
+    if(diaryText && !r.diary.includes(diaryText)) r.diary.push(diaryText);
+    persist();
+  }
+  r.currentEpisode=Math.min(5,ep+1);
+  roadSave();
+  renderRoadEpisode(r.currentEpisode);
+}
+function roadHeader(ep,title,subtitle){
+  return `<div class="road-heading"><p class="eyebrow">Дорога к Дариеке · Эпизод ${ep}</p><h1>${title}</h1><p>${subtitle}</p><div class="road-progress">${[1,2,3,4,5].map(n=>`<span class="${roadDone(n)?'done':''} ${n===ep?'current':''}">${n}</span>`).join('')}</div></div>`;
+}
+function roadRewardBlock(ep,desc){
+  return `<div class="road-feedback success"><b>Эпизод завершён · +10 опыта</b><p>${desc}</p></div><button class="primary" onclick="roadFinishEpisode(${ep},${ep===3?"'Слышит лес'":ep===4?"'Терпеливая'":ep===2?"'Замечает детали'":'null'},'${ep===1?'В дороге важно выбирать вещи по их назначению.':ep===2?'Следы, перья и знаки — подсказки, которые нужно рассматривать вместе.':ep===3?'Лес можно изучать не только глазами, но и слухом.':ep===4?'Наблюдение помогает заметить безопасный путь.':'Три подсказки сложились в одну дорогу.'}')">${ep===5?'Завершить путешествие':'Перейти дальше'} →</button>`;
+}
+function renderRoadEpisode(ep){
+  const host=document.getElementById('adventureContent'); if(!host)return;
+  const r=state.road; r.currentEpisode=ep;
+  const counter=document.getElementById('roadEpisodeCounter'); if(counter)counter.textContent=`Эпизод ${ep} из 5`;
+  if(roadAudio){try{roadAudio.pause();}catch(e){} roadAudio=null;}
+  if(ep===1) renderRoadOne(host);
+  if(ep===2) renderRoadTwo(host);
+  if(ep===3) renderRoadThree(host);
+  if(ep===4) renderRoadFour(host);
+  if(ep===5) renderRoadFive(host);
+  roadSave();
+}
+function renderRoadOne(host){
+  const r=state.road;
+  const intro=`${roadHeader(1,'На опушке','Дорога закончилась у самого леса. Дальше начиналась чаща — тёмная, тихая и незнакомая. Где-то за ней жила Дариека, ведьма-травница, о которой героиня столько слышала.')}
+    <img class="road-scene portrait-scene" src="${ROAD_BASE}ep01_heroine_at_forest_edge.png" alt="Путешественница на опушке старого леса">
+    <div class="road-story-card"><p>Она поправила ремень сумки и заметила на пне письмо с восковой печатью.</p><img class="road-letter" src="${ROAD_BASE}01_pismo.png" alt="Письмо с восковой печатью"><button class="secondary" onclick="roadReadLetter()">${r.letterRead?'Перечитать письмо':'Развернуть письмо'}</button>${r.letterRead?'<blockquote>«Ищешь Дариеку? Не спеши. В лесу пригодится не всё, что кажется полезным. Возьми только то, без чего не обойтись, и помни: внимательные замечают больше торопливых».</blockquote>':''}</div>`;
+  const selection=`<div class="road-story-card"><h2>Собери дорожный мешочек</h2><p>Поместятся только три вещи. Выбирай не наугад, а подумай, для чего каждая может пригодиться.</p><div class="road-pick-count">Выбрано: <b>${r.selectedPackItems.length} / 3</b></div><div class="road-item-grid">${ROAD_ITEMS.map(it=>`<button class="road-item ${r.selectedPackItems.includes(it.id)?'picked':''}" onclick="roadTogglePack('${it.id}')" aria-pressed="${r.selectedPackItems.includes(it.id)}"><img src="${ROAD_BASE}${it.image}" alt=""><b>${it.name}</b>${r.selectedPackItems.includes(it.id)?'<small>В мешочке ✓</small>':''}</button>`).join('')}</div><button class="primary" ${r.selectedPackItems.length!==3?'disabled':''} onclick="roadConfirmPack()">Закрыть мешочек</button></div>`;
+  let done='';
+  if(roadDone(1)) done=`<div class="road-feedback success"><b>Мешочек затянут!</b><p>Теперь у тебя есть самое необходимое — по крайней мере, так тебе кажется. Лес скоро покажет, чего не хватает.</p><p class="quiet">Выбор сохранён: ${r.selectedPackItems.map(id=>ROAD_ITEMS.find(x=>x.id===id)?.name).join(', ')}</p><button class="primary" onclick="renderRoadEpisode(2)">Продолжить путь →</button></div>`;
+  host.innerHTML=intro+(r.letterRead?selection:'')+done;
+}
+function roadReadLetter(){state.road.letterRead=true;roadSave();renderRoadEpisode(1);}
+function roadTogglePack(id){const a=state.road.selectedPackItems; if(a.includes(id))state.road.selectedPackItems=a.filter(x=>x!==id); else if(a.length<3)a.push(id);roadSave();renderRoadEpisode(1);}
+function roadConfirmPack(){const r=state.road;if(r.selectedPackItems.length!==3)return;r.inventory=[...new Set([...r.inventory,...r.selectedPackItems])];roadFinishEpisode(1,null,'В дороге важно выбирать вещи по их назначению.');}
+function renderRoadTwo(host){
+  const r=state.road; const points=[
+    {id:'feather',x:19,y:72,w:15,h:20,label:'Перо'},
+    {id:'tracks',x:27,y:51,w:16,h:18,label:'Следы'},
+    {id:'key',x:65,y:77,w:18,h:18,label:'Ключ'},
+    {id:'bark',x:87,y:28,w:13,h:27,label:'Знак на коре'}
+  ];
+  host.innerHTML=`${roadHeader(2,'То, что скрывает лес','На тропе есть четыре детали, которые легко пропустить. Коснись каждой находки.')}
+    <div class="road-scene-wrap"><img class="road-scene" src="${ROAD_BASE}ep02_hidden_forest_objects.png" alt="Заснеженная лесная тропа с четырьмя находками">${points.map(p=>`<button class="road-hotspot ${r.foundObjects.includes(p.id)?'found':''}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%" onclick="roadFindObject('${p.id}')" aria-label="${p.label}">${r.foundObjects.includes(p.id)?'✓':'+'}</button>`).join('')}</div>
+    <div class="road-found-list">${points.map(p=>`<span class="${r.foundObjects.includes(p.id)?'found':''}">${r.foundObjects.includes(p.id)?'✓':'○'} ${p.label}</span>`).join('')}</div>
+    <div id="roadFindFeedback" class="road-feedback" ${r.foundObjects.length?'':'hidden'}>${r.foundObjects.length===4?'<b>Все четыре находки собраны!</b><p>Следы, перо и знак — подсказки. Их стоит рассматривать вместе, а не делать вывод по одной детали.</p><button class="primary" onclick="roadCompleteFind()">Продолжить →</button>':`Найдено ${r.foundObjects.length} из 4. Продолжай осматривать тропу.`}</div>`;
+}
+function roadCompleteFind(){roadFinishEpisode(2,'Замечает детали','Следы, перья и знаки — подсказки, которые нужно рассматривать вместе.');}
+function roadFindObject(id){const r=state.road;if(r.foundObjects.includes(id))return;r.foundObjects.push(id);r.inventory.push(id);roadSave();renderRoadTwo(document.getElementById('adventureContent'));const f=ROAD_FOUND[id];toast(`${f.title}: ${f.text}`);}
+function renderRoadThree(host){
+  const r=state.road; const idx=r.soundAnswers.length; const sound=ROAD_SOUNDS[Math.min(idx,2)];
+  if(idx>=3){host.innerHTML=`${roadHeader(3,'Голоса чащи','Ты научилась различать три звука леса.')}${'<img class="road-scene" src="'+ROAD_BASE+'ep03_forest_sounds_scene.png" alt="Животные в зимнем лесу">'}${roadRewardBlock(3,'Ветер, дятел и ручей звучат по-разному. Слух помогает замечать то, чего не видно.')}`;return;}
+  host.innerHTML=`${roadHeader(3,'Голоса чащи','В лесу слышится звук. Нажми воспроизведение столько раз, сколько нужно, а затем выбери источник.')}
+    <img class="road-scene" src="${ROAD_BASE}ep03_forest_sounds_scene.png" alt="Сова и дятел в зимнем лесу">
+    <div class="road-sound-card"><p class="eyebrow">Звук ${idx+1} из 3</p><h2>${sound.title}</h2><button class="sound-play" onclick="roadPlaySound(${idx})">▶ Прослушать</button> <button class="secondary" onclick="roadSoundTextHint(${idx})">Текстовая подсказка</button><audio id="roadAudioElement" preload="none"></audio><p id="roadSoundHint" class="quiet"></p><p>${sound.question}</p><div class="road-choice-list">${sound.options.map(([id,label])=>`<button class="road-choice" onclick="roadAnswerSound('${id}',${idx})">${label}</button>`).join('')}</div><p class="quiet">Можно слушать повторно. Ошибки не отнимают опыт.</p></div>`;
+}
+function roadSoundTextHint(idx){const el=document.getElementById('roadSoundHint');if(el)el.textContent=ROAD_SOUNDS[idx].textHint;}
+function roadPlaySound(idx){const s=ROAD_SOUNDS[idx];const a=document.getElementById('roadAudioElement');if(!a)return;a.src=ROAD_BASE+s.file;a.currentTime=0;a.play().catch(()=>toast('Звук не запустился — попробуй ещё раз.'));}
+function roadAnswerSound(answer,idx){const r=state.road;if(idx!==r.soundAnswers.length)return;const s=ROAD_SOUNDS[idx];if(answer!==s.id){toast('Прислушайся ещё раз. Обрати внимание на ритм и характер звука.');return;}r.soundAnswers.push(true);roadSave();if(r.soundAnswers.length===3){roadFinishEpisode(3,'Слышит лес','Лес можно изучать не только глазами, но и слухом.');}else renderRoadEpisode(3);toast(s.fact);}
+function renderRoadFour(host){
+  const r=state.road;
+  host.innerHTML=`${roadHeader(4,'Испытание терпения','Ручей не стоит переходить наугад. Сначала понаблюдай за течением и камнями.')}
+    <div class="road-stream-wrap ${r.streamObserved?'observed':''}"><img class="road-scene" src="${ROAD_BASE}ep04_creek_bridge_scene.png" alt="Зимний ручей и деревянный мост"><div class="stream-shimmer"></div><div class="snow-drift"></div></div>
+    ${!r.streamObserved?'<div class="road-story-card"><p>Вода то скрывает, то открывает камни. Осмотрись и дождись момента, когда опорные камни хорошо видны.</p><button class="secondary" onclick="roadToggleStreamMotion()">Остановить движение</button> <button class="primary" onclick="roadObserveStream()">Осмотреть ручей</button></div>':`<div class="road-story-card"><button class="secondary" onclick="roadToggleStreamMotion()">Остановить / включить движение</button><h2>Какой путь выглядит надёжнее?</h2><p>Камни у берега выступают из воды, а середина потока выглядит глубже и быстрее.</p><div class="road-choice-list"><button class="road-choice" onclick="roadChooseStream('stones')">Перейти по выступающим камням у берега</button><button class="road-choice" onclick="roadChooseStream('middle')">Напрямик через середину потока</button></div>${r.streamChoice==='middle'?'<div class="road-feedback">Течение в середине сильнее. Попробуй оценить опоры у берега — здесь можно выбрать другой путь.</div>':''}${r.streamChoice==='stones'?'<div class="road-feedback success"><b>Ты выбрала осторожный путь.</b><p>Видимые устойчивые камни у берега дают опору. Наблюдение оказалось важнее спешки.</p><details class="road-optional"><summary>Дополнительная загадка для внимательных</summary><p>Почему этот путь надёжнее?</p><button class="road-choice" onclick="toast(\'Верно: опорные камни видны и расположены ближе к берегу.\')">Камни видны и дают опору у берега</button><button class="road-choice" onclick="toast(\'Подумай ещё: длина пути — не главный признак.\')">Потому что он кажется короче</button></details><button class="primary" onclick="roadFinishEpisode(4,\'Терпеливая\',\'Наблюдение помогает заметить безопасный путь.\')">Продолжить →</button></div>':''}</div>`}`;
+}
+function roadToggleStreamMotion(){document.querySelector('.road-stream-wrap')?.classList.toggle('motion-paused');}
+function roadObserveStream(){state.road.streamObserved=true;roadSave();renderRoadEpisode(4);}
+function roadChooseStream(choice){state.road.streamChoice=choice;roadSave();renderRoadEpisode(4);}
+function renderRoadFive(host){
+  const r=state.road;
+  const done=roadDone(5);
+  host.innerHTML=`${roadHeader(5,'Знак Дариеки','Три подсказки, собранные в пути, складываются в одну историю. Сопоставь их с отметками на карте.')}
+    <img class="road-scene road-map-image" src="${ROAD_BASE}Зимняя карта зачарованного леса.png" alt="Схематичная зимняя карта леса">
+    <div class="road-story-card"><div class="road-clue-row"><span>Подсказка 1 · знак на коре</span><select id="roadMatch1" onchange="roadSetMatch('mark',this.value)"><option value="">Выбери отметку</option><option value="tree">Старое дерево с тремя линиями</option><option value="water">Поворот ручья</option><option value="hill">Каменный холм</option></select></div><div class="road-clue-row"><span>Подсказка 2 · стук дятла</span><select id="roadMatch2" onchange="roadSetMatch('sound',this.value)"><option value="">Выбери отметку</option><option value="water">Поворот ручья</option><option value="three">Три короткие зарубки</option><option value="tree">Старое дерево с тремя линиями</option></select></div><div class="road-clue-row"><span>Подсказка 3 · спокойный переход</span><select id="roadMatch3" onchange="roadSetMatch('path',this.value)"><option value="">Выбери отметку</option><option value="hill">Каменный холм</option><option value="stones">Цепочка камней у воды</option><option value="three">Три короткие зарубки</option></select></div><button class="primary" onclick="roadCheckFinal()">Сложить подсказки</button><p id="roadFinalFeedback" class="road-feedback" aria-live="polite"></p></div>
+    <div id="roadFinalReward" class="road-final-reward" ${done?'':'hidden'}><img src="${ROAD_BASE}darieka_final_sign_transparent.png" alt="Финальный знак Дариеки"><h2>Дариека оставила тебе знак</h2><p>На карте открылась новая тропа. Ты ещё не встретила Дариеку, но теперь знаешь, куда идти дальше.</p><button class="primary" onclick="state.road.completed=true;persist();showScreen('map')">Вернуться к карте Академии</button></div>`;
+  ['mark','sound','path'].forEach((k,i)=>{const el=document.getElementById('roadMatch'+(i+1));if(el && r.finalMatches[k])el.value=r.finalMatches[k];});
+}
+function roadSetMatch(key,value){state.road.finalMatches[key]=value;roadSave();}
+function roadCheckFinal(){const r=state.road;const f=r.finalMatches;if(f.mark==='tree'&&f.sound==='three'&&f.path==='stones'){
+  if(!roadDone(5)){r.completedEpisodes.push(5);state.exp+=20;r.inventory.push('darieka-sign');r.diary.push('Три подсказки сложились в одну дорогу. Дариека оставила знак.');r.completed=true;}
+  persist();const fb=document.getElementById('roadFinalFeedback');if(fb)fb.textContent='Все подсказки сошлись. На карте проявляется знак Дариеки.';const reward=document.getElementById('roadFinalReward');if(reward)reward.hidden=false;
+ }else{const fb=document.getElementById('roadFinalFeedback');if(fb){fb.className='road-feedback';fb.textContent='Пока не все отметки совпали. Вспомни знак на коре, ритм дятла и камни у ручья — можно спокойно попробовать снова.';}}}
+
 
 (function init() {
   hydrateBookEntries();
