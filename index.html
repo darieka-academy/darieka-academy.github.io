@@ -19,9 +19,6 @@
     </button>
     <div class="top-stats">
       <span class="exp-counter">✧ <b id="expTop">0</b> опыта</span>
-      <button class="small-button" onclick="openBook('grimoire')">Гримуар</button>
-      <button class="small-button" onclick="openBook('travnik')">Травник</button>
-      <button class="small-button" onclick="showScreen('map')">Карта</button>
     </div>
   </header>
 
@@ -166,10 +163,10 @@
       <div class="paper">
         <p class="eyebrow">Практика Академии</p>
         <h1>Мастерская</h1>
-        <p>Практические испытания открываются внутри глав — вместе с историей и заданиями Дариеки.</p>
+        <p>Здесь собраны занятия, где знания можно применить на деле. Истории и задания по главам находятся в разделе «Обучение», а личные книги — в «Библиотеке».</p>
         <div class="workshop-actions">
-          <button class="primary large" onclick="showScreen('map')">Выбрать главу и испытание</button>
-          <button class="secondary" onclick="openBook('grimoire')">Открыть гримуар</button>
+          <button class="primary large" onclick="showScreen('plant-game')">Собрать растение</button>
+          <button class="secondary" onclick="showScreen('map')">Перейти к обучению</button>
         </div>
       </div>
     </section>
@@ -330,10 +327,10 @@
     <button class="game-nav-item" onclick="openSeals()" aria-label="Коллекция">
       <img src="assets/menu/04_sumka.png" alt=""><span>Коллекция</span>
     </button>
-    <button class="game-nav-item" onclick="openWorkshop()" aria-label="Мастерская">
-      <img src="assets/menu/03_stupka.png" alt=""><span>Мастерская</span>
+    <button class="game-nav-item game-nav-start" onclick="showScreen('map')" aria-label="Начать путь">
+      <img src="assets/menu/03_stupka.png" alt=""><span>Начать путь</span>
     </button>
-    <button class="game-nav-item" onclick="openBook('travnik')" aria-label="Библиотека">
+    <button class="game-nav-item" onclick="openLibrary()" aria-label="Библиотека">
       <img src="assets/menu/02_knigi_svecha.png" alt=""><span>Библиотека</span>
     </button>
     <button class="game-nav-item" onclick="openProfile()" aria-label="Настройки">

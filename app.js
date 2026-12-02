@@ -1034,7 +1034,9 @@ function defaultState() {
       letterRead: false,
       selectedPackItems: [],
       foundObjects: [],
+      activeFindObject: '',
       soundAnswers: [],
+      lastSoundFact: '',
       streamObserved: false,
       streamChoice: '',
       finalMatches: {},
@@ -1119,6 +1121,9 @@ function normalizeState(raw) {
     mapSwiped: !!ui.mapSwiped
   };
 
+  if (!out.road || typeof out.road !== 'object') out.road = defaultState().road;
+  out.road.activeFindObject = typeof out.road.activeFindObject === 'string' ? out.road.activeFindObject : '';
+  out.road.lastSoundFact = typeof out.road.lastSoundFact === 'string' ? out.road.lastSoundFact : '';
   return out;
 }
 
@@ -1337,6 +1342,11 @@ function updateMenuStatus() {
 
 function openWorkshop() {
   showScreen('workshop');
+}
+
+function openLibrary() {
+  showScreen('map');
+  goMapPage(1);
 }
 
 function rankTitle() {
@@ -2918,9 +2928,9 @@ const ROAD_FOUND = {
   bark:{title:'Знак на коре',text:'На стволе вырезан знак с тремя расходящимися линиями. Кажется, он оставлен не случайно.'}
 };
 const ROAD_SOUNDS = [
-  {id:'wind',title:'Ветер в хвое',file:'wind_trees.wav',textHint:'Длинный мягкий шелест, который постепенно усиливается и стихает.',question:'Какой звук ты услышала?',options:[['wind','Ветер шевелит хвою'],['bird','Птица стучит по стволу'],['water','Вода журчит между камнями']],fact:'Ветер шелестит сразу во многих ветвях, поэтому звук получается широким и непрерывным.'},
-  {id:'woodpecker',title:'Стук дятла',file:'woodpecker.wav',textHint:'Короткая серия чётких сухих ударов с небольшими паузами.',question:'Что отбивает такой ритм?',options:[['water','Быстрый ручей'],['woodpecker','Дятел стучит по дереву'],['wind','Ветер в соснах']],fact:'Дятел делает короткие повторяющиеся удары клювом по стволу.'},
-  {id:'stream',title:'Лесной ручей',file:'forest_stream.wav',textHint:'Непрерывное переливчатое журчание, будто вода обходит камни.',question:'Откуда доносится этот звук?',options:[['bird','От птицы на ветке'],['wind','От ветра в кронах'],['water','От воды, бегущей по камням']],fact:'У воды слышно ровное журчание и множество мелких переливов.'}
+  {id:'wind',title:'Звук 1',file:'wind_trees.wav',textHint:'Длинный мягкий шелест, который постепенно усиливается и стихает.',question:'Какой звук ты услышала?',options:[['wind','Ветер шевелит хвою'],['bird','Птица стучит по стволу'],['water','Вода журчит между камнями']],fact:'Ветер шелестит сразу во многих ветвях, поэтому звук получается широким и непрерывным.'},
+  {id:'woodpecker',title:'Звук 2',file:'woodpecker.wav',textHint:'Короткая серия чётких сухих ударов с небольшими паузами.',question:'Что отбивает такой ритм?',options:[['water','Быстрый ручей'],['woodpecker','Дятел стучит по дереву'],['wind','Ветер в соснах']],fact:'Дятел делает короткие повторяющиеся удары клювом по стволу.'},
+  {id:'water',title:'Звук 3',file:'forest_stream.wav',textHint:'Непрерывное переливчатое журчание, будто вода обходит камни.',question:'Откуда доносится этот звук?',options:[['bird','От птицы на ветке'],['wind','От ветра в кронах'],['water','От воды, бегущей по камням']],fact:'У воды слышно ровное журчание и множество мелких переливов.'}
 ];
 const ROAD_BASE = 'assets/chapters/chapter-1/';
 let roadAudio = null;
@@ -2984,23 +2994,86 @@ function renderRoadTwo(host){
     {id:'key',x:65,y:77,w:18,h:18,label:'Ключ'},
     {id:'bark',x:87,y:28,w:13,h:27,label:'Знак на коре'}
   ];
-  host.innerHTML=`${roadHeader(2,'То, что скрывает лес','На тропе есть четыре детали, которые легко пропустить. Коснись каждой находки.')}
-    <div class="road-scene-wrap"><img class="road-scene" src="${ROAD_BASE}ep02_hidden_forest_objects.png" alt="Заснеженная лесная тропа с четырьмя находками">${points.map(p=>`<button class="road-hotspot ${r.foundObjects.includes(p.id)?'found':''}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%" onclick="roadFindObject('${p.id}')" aria-label="${p.label}">${r.foundObjects.includes(p.id)?'✓':'+'}</button>`).join('')}</div>
-    <div class="road-found-list">${points.map(p=>`<span class="${r.foundObjects.includes(p.id)?'found':''}">${r.foundObjects.includes(p.id)?'✓':'○'} ${p.label}</span>`).join('')}</div>
-    <div id="roadFindFeedback" class="road-feedback" ${r.foundObjects.length?'':'hidden'}>${r.foundObjects.length===4?'<b>Все четыре находки собраны!</b><p>Следы, перо и знак — подсказки. Их стоит рассматривать вместе, а не делать вывод по одной детали.</p><button class="primary" onclick="roadCompleteFind()">Продолжить →</button>':`Найдено ${r.foundObjects.length} из 4. Продолжай осматривать тропу.`}</div>`;
+  const active=points.find(p=>p.id===r.activeFindObject);
+  const foundCard=active&&r.foundObjects.includes(active.id)
+    ? `<section class="road-discovery-card" role="dialog" aria-live="polite">
+         <p class="eyebrow">Находка обнаружена</p><h2>${ROAD_FOUND[active.id].title}</h2>
+         <p>${ROAD_FOUND[active.id].text}</p>
+         <button class="primary" onclick="roadDismissFind()">Понятно, продолжить поиск</button>
+       </section>`:'';
+  host.innerHTML=`${roadHeader(2,'То, что скрывает лес','На картинке спрятаны четыре находки. Нажимай на круглые метки с цифрами. Каждая метка открывает предмет и небольшую подсказку.')}
+    <div class="road-instruction"><b>Что нужно сделать?</b><p>Найди перо, следы, ключ и знак на коре. Нажми на каждую пронумерованную метку. После прочтения карточки нажми «Понятно, продолжить поиск».</p></div>
+    <div class="road-scene-wrap"><img class="road-scene" src="${ROAD_BASE}ep02_hidden_forest_objects.png" alt="Заснеженная лесная тропа с четырьмя спрятанными находками">${points.map((p,i)=>`<button class="road-hotspot ${r.foundObjects.includes(p.id)?'found':''}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%" onclick="roadFindObject('${p.id}')" aria-label="Метка ${i+1}: ${p.label}" ${r.foundObjects.includes(p.id)?'disabled':''}>${r.foundObjects.includes(p.id)?'✓':i+1}</button>`).join('')}</div>
+    <div class="road-found-list">${points.map((p,i)=>`<span class="${r.foundObjects.includes(p.id)?'found':''}">${r.foundObjects.includes(p.id)?'✓':i+1} · ${p.label}</span>`).join('')}</div>
+    ${foundCard}
+    <div id="roadFindFeedback" class="road-feedback" ${r.foundObjects.length===4&&!active?'':'hidden'}><b>Все четыре находки собраны!</b><p>Теперь посмотри на них вместе: отдельные детали могут рассказать больше, чем каждая поодиночке.</p><button class="primary" onclick="roadCompleteFind()">Продолжить →</button></div>`;
 }
 function roadCompleteFind(){roadFinishEpisode(2,'Замечает детали','Следы, перья и знаки — подсказки, которые нужно рассматривать вместе.');}
-function roadFindObject(id){const r=state.road;if(r.foundObjects.includes(id))return;r.foundObjects.push(id);r.inventory.push(id);roadSave();renderRoadTwo(document.getElementById('adventureContent'));const f=ROAD_FOUND[id];toast(`${f.title}: ${f.text}`);}
-function renderRoadThree(host){
-  const r=state.road; const idx=r.soundAnswers.length; const sound=ROAD_SOUNDS[Math.min(idx,2)];
-  if(idx>=3){host.innerHTML=`${roadHeader(3,'Голоса чащи','Ты научилась различать три звука леса.')}${'<img class="road-scene" src="'+ROAD_BASE+'ep03_forest_sounds_scene.png" alt="Животные в зимнем лесу">'}${roadRewardBlock(3,'Ветер, дятел и ручей звучат по-разному. Слух помогает замечать то, чего не видно.')}`;return;}
-  host.innerHTML=`${roadHeader(3,'Голоса чащи','В лесу слышится звук. Нажми воспроизведение столько раз, сколько нужно, а затем выбери источник.')}
-    <img class="road-scene" src="${ROAD_BASE}ep03_forest_sounds_scene.png" alt="Сова и дятел в зимнем лесу">
-    <div class="road-sound-card"><p class="eyebrow">Звук ${idx+1} из 3</p><h2>${sound.title}</h2><button class="sound-play" onclick="roadPlaySound(${idx})">▶ Прослушать</button> <button class="secondary" onclick="roadSoundTextHint(${idx})">Текстовая подсказка</button><audio id="roadAudioElement" preload="none"></audio><p id="roadSoundHint" class="quiet"></p><p>${sound.question}</p><div class="road-choice-list">${sound.options.map(([id,label])=>`<button class="road-choice" onclick="roadAnswerSound('${id}',${idx})">${label}</button>`).join('')}</div><p class="quiet">Можно слушать повторно. Ошибки не отнимают опыт.</p></div>`;
+function roadFindObject(id){
+  const r=state.road;
+  if(r.foundObjects.includes(id))return;
+  r.foundObjects.push(id);
+  if(!r.inventory.includes(id))r.inventory.push(id);
+  r.activeFindObject=id;
+  roadSave();
+  renderRoadTwo(document.getElementById('adventureContent'));
 }
-function roadSoundTextHint(idx){const el=document.getElementById('roadSoundHint');if(el)el.textContent=ROAD_SOUNDS[idx].textHint;}
-function roadPlaySound(idx){const s=ROAD_SOUNDS[idx];const a=document.getElementById('roadAudioElement');if(!a)return;a.src=ROAD_BASE+s.file;a.currentTime=0;a.play().catch(()=>toast('Звук не запустился — попробуй ещё раз.'));}
-function roadAnswerSound(answer,idx){const r=state.road;if(idx!==r.soundAnswers.length)return;const s=ROAD_SOUNDS[idx];if(answer!==s.id){toast('Прислушайся ещё раз. Обрати внимание на ритм и характер звука.');return;}r.soundAnswers.push(true);roadSave();if(r.soundAnswers.length===3){roadFinishEpisode(3,'Слышит лес','Лес можно изучать не только глазами, но и слухом.');}else renderRoadEpisode(3);toast(s.fact);}
+function roadDismissFind(){
+  state.road.activeFindObject='';
+  roadSave();
+  renderRoadTwo(document.getElementById('adventureContent'));
+}
+function renderRoadThree(host){
+  const r=state.road,idx=r.soundAnswers.length,sound=ROAD_SOUNDS[Math.min(idx,2)];
+  if(idx>=3){
+    host.innerHTML=`${roadHeader(3,'Голоса чащи','Три звуковые загадки разгаданы. Теперь ты умеешь замечать то, чего не видно.')}${'<img class="road-scene" src="'+ROAD_BASE+'ep03_forest_sounds_scene.png" alt="Животные в зимнем лесу">'}${roadRewardBlock(3,'Ты научилась различать звуки по их ритму и характеру.')}`;
+    return;
+  }
+  const factCard=r.lastSoundFact?`<div class="road-feedback success"><b>Верно!</b><p>${r.lastSoundFact}</p><button class="secondary" onclick="roadDismissSoundFact()">Понятно</button></div>`:'';
+  host.innerHTML=`${roadHeader(3,'Голоса чащи','Перед тобой три звуковые загадки. Прослушай запись и определи, что происходит вокруг.')}
+    <img class="road-scene" src="${ROAD_BASE}ep03_forest_sounds_scene.png" alt="Зимняя лесная чаща">
+    <div class="road-sound-card"><p class="eyebrow">Звуковая загадка ${idx+1} из 3</p><h2>${sound.title}</h2>
+      <button class="sound-play" onclick="roadPlaySound(${idx})">▶ Прослушать</button>
+      <button class="secondary" onclick="roadSoundTextHint(${idx})">Получить словесную подсказку</button>
+      <audio id="roadAudioElement" preload="none"></audio>
+      <div id="roadSoundHint" class="road-persistent-hint" aria-live="polite"></div>
+      ${factCard}
+      <p>${sound.question}</p>
+      <div class="road-choice-list">${sound.options.map(([id,label])=>`<button class="road-choice" onclick="roadAnswerSound('${id}',${idx})">${label}</button>`).join('')}</div>
+      <p class="quiet">Можно слушать повторно. Ошибки не отнимают опыт.</p>
+    </div>`;
+}
+function roadSoundTextHint(idx){
+  const el=document.getElementById('roadSoundHint');
+  if(el)el.innerHTML=`<b>Подсказка:</b> ${ROAD_SOUNDS[idx].textHint}`;
+}
+function roadDismissSoundFact(){state.road.lastSoundFact='';roadSave();renderRoadEpisode(3);}
+function roadPlaySound(idx){
+  const s=ROAD_SOUNDS[idx],a=document.getElementById('roadAudioElement');
+  if(!a)return;
+  a.src=ROAD_BASE+s.file;a.currentTime=0;
+  a.play().catch(()=>{
+    const el=document.getElementById('roadSoundHint');
+    if(el)el.textContent='Не удалось запустить звук. Нажми ещё раз или воспользуйся словесной подсказкой.';
+  });
+}
+function roadAnswerSound(answer,idx){
+  const r=state.road;
+  if(idx!==r.soundAnswers.length)return;
+  const s=ROAD_SOUNDS[idx];
+  if(answer!==s.id){
+    const card=document.getElementById('roadSoundHint');
+    if(card)card.innerHTML='<b>Пока не совпало.</b> Послушай ещё раз и обрати внимание на ритм и характер звука.';
+    return;
+  }
+  r.soundAnswers.push(true);
+  r.lastSoundFact=s.fact;
+  roadSave();
+  if(r.soundAnswers.length===3){
+    r.lastSoundFact='';
+    roadFinishEpisode(3,'Слышит лес','Лес можно изучать не только глазами, но и слухом.');
+  }else renderRoadEpisode(3);
+}
 function renderRoadFour(host){
   const r=state.road;
   host.innerHTML=`${roadHeader(4,'Испытание терпения','Ручей не стоит переходить наугад. Сначала понаблюдай за течением и камнями.')}

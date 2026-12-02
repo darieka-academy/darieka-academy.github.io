@@ -557,13 +557,77 @@ body { padding-bottom: 94px; }
 
 /* Полноэкранное главное меню: без старых полей сайта по краям */
 html,body{min-height:100%;margin:0}
+/* Главный экран: композиция не обрезается на узких мобильных экранах */
 body.is-home-screen{padding:0;overflow:hidden;background:#1b2a21}
 body.is-home-screen footer,body.is-home-screen .topbar{display:none!important}
 body.is-home-screen .app-shell{width:100%;max-width:none;margin:0;padding:0}
 body.is-home-screen #screen-home{position:fixed;inset:0;z-index:40;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:#1b2a21}
 body.is-home-screen #screen-home.active{display:block}
-body.is-home-screen .main-menu{width:100%;height:100%;min-height:100vh;min-height:100dvh;border:0;border-radius:0;background-position:center center;background-size:cover;box-shadow:none}
-body.is-home-screen .menu-status{position:absolute;top:max(12px,env(safe-area-inset-top));left:clamp(10px,2.5vw,28px);margin:0;max-width:min(420px,calc(100% - 20px));}
-body.is-home-screen .menu-welcome{margin-bottom:calc(94px + env(safe-area-inset-bottom));}
+body.is-home-screen .main-menu{
+  width:100%;height:100%;min-height:100vh;min-height:100dvh;border:0;border-radius:0;
+  background-color:#1b2a21;background-position:center center;background-size:cover;background-repeat:no-repeat;
+  box-shadow:none;
+}
+body.is-home-screen .menu-status{
+  position:absolute;top:max(12px,env(safe-area-inset-top));left:clamp(10px,2.5vw,28px);
+  margin:0;max-width:min(420px,calc(100% - 20px));
+}
+body.is-home-screen .menu-welcome{
+  align-self:center;max-width:min(92%,520px);margin:0 12px calc(104px + env(safe-area-inset-bottom));
+  padding:7px 12px;font-size:15px;line-height:1.25;border-radius:7px;
+}
 body.is-home-screen .game-nav{bottom:max(8px,env(safe-area-inset-bottom));}
-@media(max-width:520px){body.is-home-screen .menu-status{top:max(8px,env(safe-area-inset-top));left:8px;right:8px;max-width:none}body.is-home-screen .menu-welcome{max-width:85%;margin-bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(max-width:520px){
+  body.is-home-screen .main-menu{
+    background-size:100% auto;background-position:center 43%;background-repeat:no-repeat;
+    background-color:#1b2a21;
+  }
+  body.is-home-screen .menu-status{
+    top:max(8px,env(safe-area-inset-top));left:8px;right:auto;width:190px;max-width:66%;
+    gap:8px;padding:7px 9px;border-radius:9px;
+  }
+  body.is-home-screen .menu-student-name{font-size:16px;line-height:1.05}
+  body.is-home-screen .menu-student-rank{font-size:9px}
+  body.is-home-screen .menu-exp{width:76px}
+  body.is-home-screen .menu-exp-line{font-size:9px;margin-bottom:3px}
+  body.is-home-screen .menu-exp-track{height:5px}
+  body.is-home-screen .menu-welcome{
+    max-width:calc(100% - 28px);width:max-content;margin:0 14px calc(78px + env(safe-area-inset-bottom));
+    padding:5px 9px;font-size:12px;line-height:1.2;background:#1d2b21a8;
+  }
+  body.is-home-screen .game-nav{
+    width:calc(100% - 14px);gap:2px;padding:4px 3px;border-radius:11px;
+    bottom:max(5px,env(safe-area-inset-bottom));
+  }
+  body.is-home-screen .game-nav-item{gap:1px;padding:2px 0;border-radius:7px}
+  body.is-home-screen .game-nav-item img{width:34px;height:34px;object-fit:contain}
+  body.is-home-screen .game-nav-item span{font-size:8px;line-height:1.05;white-space:nowrap}
+}
+@media(max-width:360px){
+  body.is-home-screen .menu-status{width:176px}
+  body.is-home-screen .menu-exp{width:66px}
+  body.is-home-screen .game-nav-item img{width:29px;height:29px}
+  body.is-home-screen .game-nav-item span{font-size:7px}
+}
+
+
+/* Readability and interaction fixes for Chapter I */
+.road-heading{padding:clamp(14px,2.5vw,22px);border:1px solid #c8b58f;border-radius:14px;background:linear-gradient(145deg,#fff8e9 0%,#efe2c8 100%);box-shadow:0 8px 24px #17231820}
+.road-heading h1{color:#3a2b20!important;text-shadow:none!important}
+.road-heading .eyebrow{color:#76552f!important;letter-spacing:.13em;font-weight:700}
+.road-heading>p:not(.eyebrow){color:#514538!important}
+.road-instruction,.road-discovery-card{max-width:860px;margin:14px auto;padding:15px 17px;border:1px solid #c8b58f;border-radius:11px;background:#fff8e9;color:#403529;line-height:1.55;box-shadow:0 5px 16px #2b241516}
+.road-instruction p,.road-discovery-card p{margin:6px 0}
+.road-discovery-card h2{margin:3px 0 8px;color:#3a2b20}
+.road-hotspot{min-width:42px;min-height:42px;border:2px solid #fff4cf;background:#7d5a28e8;color:#fff8e9;font-size:17px}
+.road-hotspot.found{background:#405b3f;color:#fff}
+.road-hotspot:disabled{opacity:1;cursor:default}
+.road-found-list{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px auto}
+.road-found-list span{padding:7px 10px;border:1px solid #c8b58f;border-radius:20px;background:#fff8e9;color:#514538;font-size:14px}
+.road-found-list span.found{background:#e5eddc;border-color:#8ba17a;color:#354b34}
+.road-persistent-hint{min-height:0;margin:10px 0;padding:0;color:#514538;line-height:1.5}
+.road-persistent-hint:not(:empty){padding:11px 13px;border:1px solid #c8b58f;border-radius:8px;background:#fff8e9}
+.road-sound-card h2{color:#3a2b20!important}
+.road-sound-card .eyebrow{color:#76552f!important}
+.top-stats .small-button{display:none!important}
+@media(max-width:620px){.road-heading{padding:13px 12px}.road-heading h1{font-size:clamp(27px,8vw,36px)}.road-instruction,.road-discovery-card{margin:10px 0;padding:13px}.road-hotspot{min-width:38px;min-height:38px}}
