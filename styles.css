@@ -631,3 +631,51 @@ body.is-home-screen .game-nav{bottom:max(8px,env(safe-area-inset-bottom));}
 .road-sound-card .eyebrow{color:#76552f!important}
 .top-stats .small-button{display:none!important}
 @media(max-width:620px){.road-heading{padding:13px 12px}.road-heading h1{font-size:clamp(27px,8vw,36px)}.road-instruction,.road-discovery-card{margin:10px 0;padding:13px}.road-hotspot{min-width:38px;min-height:38px}}
+
+
+/* ===== НОВОЕ ЗИМНЕЕ ГЛАВНОЕ МЕНЮ ===== */
+.sr-only {
+  position:absolute!important; width:1px!important; height:1px!important;
+  padding:0!important; margin:-1px!important; overflow:hidden!important;
+  clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important;
+}
+#screen-preview { display:none; }
+#screen-preview.active { display:block; }
+.illustrated-entry {
+  position:relative; width:min(425px,100%); aspect-ratio:425 / 610;
+  margin:0 auto; overflow:hidden; border:1px solid #b99a60; border-radius:12px;
+  background:#1c2a20 url("assets/main-menu/01_oblozhka.png") center / 100% 100% no-repeat;
+  box-shadow:0 16px 42px #10170f77;
+}
+.entry-hotspot {
+  position:absolute; left:12%; right:12%; bottom:5%; height:13%;
+  border:0; border-radius:24px; background:transparent; cursor:pointer;
+}
+.entry-hotspot:focus-visible,.main-hotspot:focus-visible {
+  outline:3px solid #f3d48f; outline-offset:3px; background:#fff3d51c;
+}
+#screen-home .main-menu {
+  position:relative; width:min(436px,100%); aspect-ratio:436 / 608;
+  min-height:0; margin:0 auto; overflow:hidden; border:1px solid #b99a60;
+  border-radius:12px; background:#1d2a24 url("assets/main-menu/02_glavnyj_ekran.png") center / 100% 100% no-repeat;
+  box-shadow:0 16px 42px #10170f77;
+}
+.main-hotspot { position:absolute; z-index:2; display:block; padding:0; border:0; background:transparent; cursor:pointer; }
+.main-hotspot-home,.main-hotspot-learning,.main-hotspot-collection,
+.main-hotspot-workshop,.main-hotspot-library,.main-hotspot-settings {
+  bottom:2.5%; height:15%; width:15.5%;
+}
+.main-hotspot-home {left:2%}
+.main-hotspot-learning {left:18.5%}
+.main-hotspot-collection {left:35%}
+.main-hotspot-workshop {left:51.5%}
+.main-hotspot-library {left:68%}
+.main-hotspot-settings {left:84.5%}
+.main-hotspot-profile {left:4%; top:1%; width:48%; height:13%}
+#screen-home.active ~ .game-nav { display:none; }
+.game-nav-item img { width:clamp(34px,5vw,52px); height:clamp(38px,5vw,56px); object-fit:contain; }
+@media (max-width:520px) {
+  .app-shell { margin:10px auto 18px; padding:0 8px 90px; }
+  .illustrated-entry { border-radius:8px; }
+  #screen-home .main-menu { border-radius:8px; }
+}

@@ -1312,7 +1312,7 @@ function updateHeader() {
     const onboarding = ['preview', 'welcome', 'familiar', 'intro'].some(name =>
       document.getElementById(`screen-${name}`)?.classList.contains('active')
     );
-    gameNav.hidden = !state.name || onboarding;
+    gameNav.hidden = !state.name || onboarding || homeActive;
   }
 
   const name = document.getElementById('studentNameTop');

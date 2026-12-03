@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Literata:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="stylesheet" href="styles.css?v=14">
 </head>
 <body>
   <header class="topbar" id="topbar" hidden>
@@ -24,17 +24,8 @@
 
   <main class="app-shell">
     <section class="screen active" id="screen-preview">
-      <div class="preview-scene">
-        <video id="academyPreviewVideo" class="preview-video" autoplay muted playsinline loop poster="bazik.jfif">
-          <source src="academy-preview.mp4" type="video/mp4">
-        </video>
-        <div class="preview-shade"></div>
-        <div class="preview-copy">
-          <p class="eyebrow">За старыми воротами начинается история</p>
-          <h1>Школа травниц<br>Дариеки</h1>
-          <p>Здесь знания хранятся в книгах, лес полон тайн, а у каждой ученицы есть собственный путь.</p>
-          <button class="primary large" onclick="enterGame()">Играть</button>
-        </div>
+      <div class="illustrated-entry" role="img" aria-label="Школа травниц Дариеки. Зимняя сказочная обложка">
+        <button class="entry-hotspot" onclick="enterGame()" aria-label="Войти в игру"></button>
       </div>
     </section>
 
@@ -77,19 +68,18 @@
     </section>
 
     <section class="screen" id="screen-home">
-      <div class="main-menu">
-        <div class="menu-status">
-          <button class="menu-student" onclick="openProfile()" aria-label="Открыть профиль ученицы">
-            <span class="menu-student-name" id="menuStudentName">Ученица</span>
-            <span class="menu-student-rank" id="menuStudentRank">Ученица Академии</span>
-          </button>
-          <div class="menu-exp">
-            <div class="menu-exp-line"><span>Опыт</span><b id="menuExp">0</b></div>
-            <div class="menu-exp-track"><span id="menuExpFill"></span></div>
-          </div>
-        </div>
-        <div class="main-menu-spacer"></div>
-        <p class="menu-welcome" id="menuWelcome">Твоя история продолжается…</p>
+      <div class="main-menu" aria-label="Главное меню школы травниц Дариеки">
+        <button class="main-hotspot main-hotspot-home" onclick="showScreen('map')" aria-label="Главная"></button>
+        <button class="main-hotspot main-hotspot-learning" onclick="showScreen('map')" aria-label="Обучение"></button>
+        <button class="main-hotspot main-hotspot-collection" onclick="openSeals()" aria-label="Коллекция"></button>
+        <button class="main-hotspot main-hotspot-workshop" onclick="openWorkshop()" aria-label="Мастерская"></button>
+        <button class="main-hotspot main-hotspot-library" onclick="openLibrary()" aria-label="Библиотека"></button>
+        <button class="main-hotspot main-hotspot-settings" onclick="openProfile()" aria-label="Настройки"></button>
+        <button class="main-hotspot main-hotspot-profile" onclick="openProfile()" aria-label="Профиль ученицы"></button>
+        <span class="sr-only" id="menuStudentName">Ученица</span>
+        <span class="sr-only" id="menuStudentRank">Ученица Академии</span>
+        <span class="sr-only" id="menuExp">0</span><span class="sr-only" id="menuExpFill"></span>
+        <span class="sr-only" id="menuWelcome">Твоя история продолжается…</span>
       </div>
     </section>
 
@@ -319,22 +309,22 @@
 
   <nav class="game-nav" id="gameNav" aria-label="Главное меню" hidden>
     <button class="game-nav-item" onclick="showScreen('home')" aria-label="Главная">
-      <img src="assets/menu/06_domik.png" alt=""><span>Главная</span>
+      <img src="assets/main-menu/09_btn_glavnaya.png" alt=""><span>Главная</span>
     </button>
     <button class="game-nav-item" onclick="showScreen('map')" aria-label="Обучение">
-      <img src="assets/menu/05_shapka.png" alt=""><span>Обучение</span>
+      <img src="assets/main-menu/10_btn_obuchenie.png" alt=""><span>Обучение</span>
     </button>
     <button class="game-nav-item" onclick="openSeals()" aria-label="Коллекция">
-      <img src="assets/menu/04_sumka.png" alt=""><span>Коллекция</span>
+      <img src="assets/main-menu/11_btn_kollekciya.png" alt=""><span>Коллекция</span>
     </button>
     <button class="game-nav-item" onclick="openWorkshop()" aria-label="Мастерская">
-      <img src="assets/menu/03_stupka.png" alt=""><span>Мастерская</span>
+      <img src="assets/main-menu/12_btn_masterskaya.png" alt=""><span>Мастерская</span>
     </button>
     <button class="game-nav-item" onclick="openLibrary()" aria-label="Библиотека">
-      <img src="assets/menu/02_knigi_svecha.png" alt=""><span>Библиотека</span>
+      <img src="assets/main-menu/13_btn_biblioteka.png" alt=""><span>Библиотека</span>
     </button>
     <button class="game-nav-item" onclick="openProfile()" aria-label="Настройки">
-      <img src="assets/menu/01_shesterenki.png" alt=""><span>Настройки</span>
+      <img src="assets/main-menu/14_btn_nastrojki.png" alt=""><span>Настройки</span>
     </button>
   </nav>
 
