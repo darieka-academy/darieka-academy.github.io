@@ -444,7 +444,7 @@ body { padding-bottom: 94px; }
   min-height: min(790px, calc(100svh - 110px)); overflow: hidden;
   border: 1px solid #b99a60; border-radius: 9px;
   background: linear-gradient(180deg, #17231b22 0%, transparent 40%, #17231b22 100%),
-    url("assets/menu/Зимняя школа травниц Дариеки.png") center 42% / cover no-repeat;
+    url("02_glavnyj_ekran.png") center 42% / cover no-repeat;
   box-shadow: 0 16px 42px #10170f66;
 }
 .menu-status {
@@ -645,7 +645,7 @@ body.is-home-screen .game-nav{bottom:max(8px,env(safe-area-inset-bottom));}
 .illustrated-entry {
   position:relative; width:min(425px,100%); aspect-ratio:425 / 610;
   margin:0 auto; overflow:hidden; border:1px solid #b99a60; border-radius:12px;
-  background:#1c2a20 url("assets/main-menu/01_oblozhka.png") center / 100% 100% no-repeat;
+  background:#1c2a20 url("01_oblozhka.png") center / 100% 100% no-repeat;
   box-shadow:0 16px 42px #10170f77;
 }
 .entry-hotspot {
