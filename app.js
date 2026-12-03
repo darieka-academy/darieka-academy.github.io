@@ -11,12 +11,12 @@ const ASSETS = {
   chapter3: 'bazik7.jfif',
   chapter4: 'bazik1.jfif',
   familiars: [
-    { id: 'owl', name: 'Сова', image: 'assets/chapters/chapter-1/001_sova.png', description: 'Внимательная и рассудительная спутница. Замечает то, что скрыто среди ветвей, и помогает связывать подсказки.' },
-    { id: 'squirrel', name: 'Белка', image: 'assets/chapters/chapter-1/002_belka.png', description: 'Проворная и запасливая спутница. Помнит лесные тропинки и всегда замечает маленькие находки.' },
-    { id: 'hedgehog', name: 'Ёж', image: 'assets/chapters/chapter-1/003_yozh.png', description: 'Осторожный и добрый спутник. Не торопится, внимательно изучает следы и любит тихие уголки леса.' },
-    { id: 'hare', name: 'Заяц', image: 'assets/chapters/chapter-1/004_zayac.png', description: 'Чуткий и быстрый спутник. Слышит шорохи издалека и первым замечает перемены вокруг.' },
-    { id: 'woodpecker', name: 'Дятел', image: 'assets/chapters/chapter-1/005_dyatel.png', description: 'Настойчивый и наблюдательный спутник. Его стук помогает прислушиваться к ритмам леса.' },
-    { id: 'robin', name: 'Малиновка', image: 'assets/chapters/chapter-1/006_malinovka.png', description: 'Дружелюбная и звонкая спутница. Помогает замечать тихие звуки и не терять дорогу.' }
+    { id: 'owl', name: 'Сова', image: 'assets/familiars/winter/sova_owl_portrait.png', card: 'assets/familiars/winter/sova_owl_card.png', description: 'Внимательная и рассудительная спутница. Замечает то, что скрыто среди ветвей, и помогает связывать подсказки.' },
+    { id: 'fox', name: 'Лиса', image: 'assets/familiars/winter/lisa_fox_portrait.png', card: 'assets/familiars/winter/lisa_fox_card.png', description: 'Хитрая и наблюдательная спутница. Находит обходные пути, замечает детали и помогает разгадывать загадки.' },
+    { id: 'hedgehog', name: 'Ёж', image: 'assets/familiars/winter/yozh_hedgehog_portrait.png', card: 'assets/familiars/winter/yozh_hedgehog_card.png', description: 'Осторожный и добрый спутник. Не торопится, внимательно изучает следы и любит тихие уголки леса.' },
+    { id: 'hare', name: 'Заяц', image: 'assets/familiars/winter/zayats_hare_portrait.png', card: 'assets/familiars/winter/zayats_hare_card.png', description: 'Чуткий и быстрый спутник. Слышит шорохи издалека и первым замечает перемены вокруг.' },
+    { id: 'raven', name: 'Ворон', image: 'assets/familiars/winter/voron_raven_portrait.png', card: 'assets/familiars/winter/voron_raven_card.png', description: 'Мудрый и знающий спутник. Хранит старые истории, подсказывает верное направление и помогает видеть больше.' },
+    { id: 'tit', name: 'Синица', image: 'assets/familiars/winter/sinitsa_tit_portrait.png', card: 'assets/familiars/winter/sinitsa_tit_card.png', description: 'Живая и дружелюбная спутница. Приносит добрые вести, замечает полезные мелочи и всегда рядом.' }
   ]
 };
 
@@ -1061,9 +1061,9 @@ function normalizeState(raw) {
 
   out.version = SAVE_VERSION;
   out.name = cleanInput(s.name, NAME_MAX);
-  const legacyFamiliarMap = { cat: 'owl', rabbit: 'hare', fox: 'squirrel', woodland: 'hedgehog' };
+  const legacyFamiliarMap = { cat: 'owl', rabbit: 'hare', fox: 'fox', woodland: 'hedgehog', squirrel: 'fox', woodpecker: 'raven', robin: 'tit' };
   out.familiarId = familiarIds.includes(s.familiarId) ? s.familiarId : (legacyFamiliarMap[s.familiarId] || '');
-  const legacyDefaultNames = { 'Чёрный кот': 'Сова', 'Лесной кролик': 'Заяц', 'Лисёнок': 'Белка', 'Лесной хранитель': 'Ёж' };
+  const legacyDefaultNames = { 'Чёрный кот': 'Сова', 'Лесной кролик': 'Заяц', 'Лисёнок': 'Лиса', 'Лесной хранитель': 'Ёж', 'Белка': 'Лиса', 'Дятел': 'Ворон', 'Малиновка': 'Синица' };
   const savedFamiliarName = cleanInput(s.familiarName, FAMILIAR_NAME_MAX);
   out.familiarName = out.familiarId ? (legacyDefaultNames[savedFamiliarName] || savedFamiliarName) : '';
   out.exp = Math.max(0, parseInt(s.exp, 10) || 0);
@@ -1405,10 +1405,8 @@ function renderFamiliarChoices() {
 
   grid.innerHTML = ASSETS.familiars.map(f => `
     <button class="familiar-choice ${selectedFamiliar === f.id ? 'selected' : ''}"
-      onclick="selectFamiliar('${f.id}')">
-      <img src="${f.image}" alt="${esc(f.name)}">
-      <b>${esc(f.name)}</b>
-      <small>${esc(f.description)}</small>
+      onclick="selectFamiliar('${f.id}')" aria-label="Выбрать: ${esc(f.name)}">
+      <img src="${f.card}" alt="${esc(f.name)} — ${esc(f.description)}" loading="lazy">
     </button>
   `).join('');
 }
@@ -1502,7 +1500,7 @@ function renderHome() {
     : '';
 
   document.getElementById('familiarTileImage').src =
-    familiar ? familiar.image : 'assets/chapters/chapter-1/001_sova.png';
+    familiar ? familiar.image : 'assets/familiars/winter/sova_owl_portrait.png';
 
   document.getElementById('familiarTileName').textContent =
     state.familiarName || 'Выбрать фамильяра';

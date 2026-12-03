@@ -131,8 +131,9 @@ textarea { resize: vertical; line-height: 1.6; }
 .familiar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 24px 0; }
 .familiar-choice { padding: 12px; border: 1px solid #c4b28e; border-radius: 5px; color: var(--ink); background: #f8f1e4; text-align: left; cursor: pointer; }
 .familiar-choice.selected { outline: 3px solid var(--gold); background: #fff8e8; }
-.familiar-choice img { display: block; width: 100%; aspect-ratio: 1; margin-bottom: 9px; border-radius: 3px; object-fit: contain; background: #e9e1d1; }
-.familiar-choice b, .familiar-choice small { display: block; }
+.familiar-choice { padding: 6px; overflow: hidden; }
+.familiar-choice img { display: block; width: 100%; aspect-ratio: 0.78; margin: 0; border-radius: 3px; object-fit: contain; background: #f3ead8; }
+.familiar-choice b, .familiar-choice small { display: none; }
 .familiar-choice small { margin-top: 5px; color: #6c604e; font-size: 11px; line-height: 1.45; }
 .home-familiar { display: flex; align-items: center; gap: 14px; margin: 20px 0; padding: 11px 15px; border: 1px solid #c6b58f; border-radius: 5px; background: #e4dac6; }
 .home-familiar span b, .home-familiar span small { display: block; }
