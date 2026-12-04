@@ -11,12 +11,12 @@ const ASSETS = {
   chapter3: 'bazik7.jfif',
   chapter4: 'bazik1.jfif',
   familiars: [
-    { id: 'owl', name: 'Сова', image: 'assets/familiars/winter/sova_owl_portrait.png', card: 'assets/familiars/winter/sova_owl_card.png', description: 'Внимательная и рассудительная спутница. Замечает то, что скрыто среди ветвей, и помогает связывать подсказки.' },
-    { id: 'fox', name: 'Лиса', image: 'assets/familiars/winter/lisa_fox_portrait.png', card: 'assets/familiars/winter/lisa_fox_card.png', description: 'Хитрая и наблюдательная спутница. Находит обходные пути, замечает детали и помогает разгадывать загадки.' },
-    { id: 'hedgehog', name: 'Ёж', image: 'assets/familiars/winter/yozh_hedgehog_portrait.png', card: 'assets/familiars/winter/yozh_hedgehog_card.png', description: 'Осторожный и добрый спутник. Не торопится, внимательно изучает следы и любит тихие уголки леса.' },
-    { id: 'hare', name: 'Заяц', image: 'assets/familiars/winter/zayats_hare_portrait.png', card: 'assets/familiars/winter/zayats_hare_card.png', description: 'Чуткий и быстрый спутник. Слышит шорохи издалека и первым замечает перемены вокруг.' },
-    { id: 'raven', name: 'Ворон', image: 'assets/familiars/winter/voron_raven_portrait.png', card: 'assets/familiars/winter/voron_raven_card.png', description: 'Мудрый и знающий спутник. Хранит старые истории, подсказывает верное направление и помогает видеть больше.' },
-    { id: 'tit', name: 'Синица', image: 'assets/familiars/winter/sinitsa_tit_portrait.png', card: 'assets/familiars/winter/sinitsa_tit_card.png', description: 'Живая и дружелюбная спутница. Приносит добрые вести, замечает полезные мелочи и всегда рядом.' }
+    { id: 'owl', name: 'Сова', image: '01_sova_owl_portrait.png', card: '01_sova_owl.png', description: 'Внимательная и рассудительная спутница. Замечает то, что скрыто среди ветвей, и помогает связывать подсказки.' },
+    { id: 'fox', name: 'Лиса', image: '02_lisa_fox_portrait.png', card: '02_lisa_fox.png', description: 'Хитрая и наблюдательная спутница. Находит обходные пути, замечает детали и помогает разгадывать загадки.' },
+    { id: 'hedgehog', name: 'Ёж', image: '03_yozh_hedgehog_portrait.png', card: '03_yozh_hedgehog.png', description: 'Осторожный и добрый спутник. Не торопится, внимательно изучает следы и любит тихие уголки леса.' },
+    { id: 'hare', name: 'Заяц', image: '04_zayats_hare_portrait.png', card: '04_zayats_hare.png', description: 'Чуткий и быстрый спутник. Слышит шорохи издалека и первым замечает перемены вокруг.' },
+    { id: 'raven', name: 'Ворон', image: '05_voron_raven_portrait.png', card: '05_voron_raven.png', description: 'Мудрый и знающий спутник. Хранит старые истории, подсказывает верное направление и помогает видеть больше.' },
+    { id: 'tit', name: 'Синица', image: '06_sinitsa_tit_portrait.png', card: '06_sinitsa_tit.png', description: 'Живая и дружелюбная спутница. Приносит добрые вести, замечает полезные мелочи и всегда рядом.' }
   ]
 };
 
@@ -1500,7 +1500,7 @@ function renderHome() {
     : '';
 
   document.getElementById('familiarTileImage').src =
-    familiar ? familiar.image : 'assets/familiars/winter/sova_owl_portrait.png';
+    familiar ? familiar.image : '01_sova_owl_portrait.png';
 
   document.getElementById('familiarTileName').textContent =
     state.familiarName || 'Выбрать фамильяра';
