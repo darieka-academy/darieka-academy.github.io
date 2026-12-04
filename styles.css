@@ -680,3 +680,33 @@ body.is-home-screen .game-nav{bottom:max(8px,env(safe-area-inset-bottom));}
   .illustrated-entry { border-radius:8px; }
   #screen-home .main-menu { border-radius:8px; }
 }
+
+
+/* FIX: preserve the original 436x608 illustration ratio on every viewport */
+body.is-home-screen #screen-home{
+  position:fixed; inset:0; z-index:40; width:100vw; height:100vh; height:100dvh;
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden; background:#1b2a21;
+}
+body.is-home-screen #screen-home .main-menu{
+  position:relative;
+  width:min(436px, calc(100vw - 16px));
+  height:auto;
+  max-height:calc(100dvh - 16px);
+  aspect-ratio:436 / 608;
+  flex:0 0 auto;
+  margin:0 auto;
+  border:0; border-radius:10px;
+  background-image:url("02_glavnyj_ekran.png");
+  background-position:center;
+  background-size:100% 100%;
+  background-repeat:no-repeat;
+  box-shadow:0 12px 36px #0006;
+}
+@media (min-width:500px) and (max-height:624px) {
+  body.is-home-screen #screen-home .main-menu{
+    width:auto;
+    height:calc(100dvh - 16px);
+    aspect-ratio:436 / 608;
+  }
+}
